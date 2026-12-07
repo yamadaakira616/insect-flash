@@ -200,7 +200,7 @@
   display: inline-flex; align-items: center; gap: .42rem; padding: .25rem .72rem .25rem .3rem;
   border: 1px solid var(--gem); border-radius: 2rem; background: var(--ink); color: var(--light); letter-spacing: .07em;
 }
-.capsule-receipt .capsule-cta { background: #ffdfa7; color: #4f344a; border-color: #ffe9c0; box-shadow: 0 .2rem #b99578; }
+.capsule-receipt .capsule-cta:not(:disabled) { background: #ffdfa7; color: #4f344a; border-color: #ffe9c0; box-shadow: 0 .2rem #b99578; }
 .capsule-shop[data-phase='charge'][data-tier='ultimate'] .capsule-desk { background: radial-gradient(ellipse at 40% 32%, #443b72, #181c3b 75%); }
 @media (prefers-reduced-motion: reduce) {
   .capsule-shop *, .capsule-shop *::before, .capsule-shop *::after { animation: none !important; transition: none !important; }

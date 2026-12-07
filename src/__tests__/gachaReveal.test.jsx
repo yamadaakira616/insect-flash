@@ -2,6 +2,7 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import GachaScreen from '../screens/GachaScreen.jsx';
+import { useGameState } from '../hooks/useGameState.js';
 import { SERIES } from '../data/stickers.js';
 import { playCapsuleCue } from '../utils/sound.js';
 import { GACHA_COST } from '../utils/gameLogic.js';
@@ -57,9 +58,49 @@ describe('ガチャの開封', () => {
     expect(screen.getByRole('heading', { name: sticker.name })).toBeTruthy();
     const shop = screen.getByRole('main');
     expect(shop.dataset.series).toBe(sticker.series);
-    fireEvent.click(screen.getByRole('button', { name: 'ガチャの入口へ' }));
-    expect(shop.dataset.series).toBeUndefined();
     expect(onPull).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([false, true])('draws directly from the result and charges once per sticker (reduced motion: %s)', reducedMotion => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }));
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const saveKey = 'sticker-book-v2';
+    const balance = () => JSON.parse(localStorage.getItem(saveKey));
+    const onBack = vi.fn();
+    localStorage.setItem(saveKey, JSON.stringify({ coins: 2 * GACHA_COST + 50 }));
+    function SavedGacha() {
+      const { state, pullGacha } = useGameState();
+      return <GachaScreen state={state} onPull={pullGacha} onBack={onBack} />;
+    }
+
+    render(<SavedGacha />);
+    const shop = screen.getByRole('main');
+    fireEvent.click(screen.getByRole('button', { name: /ガチャを引く/ }));
+    if (!reducedMotion) fireEvent.click(screen.getByRole('button', { name: '演出をスキップ' }));
+    const [stickerId] = Object.keys(balance().stickerCounts);
+    expect(balance().coins).toBe(GACHA_COST + 50);
+
+    const again = screen.getByRole('button', { name: /もう一度引く/ });
+    expect(again.textContent).toContain(GACHA_COST + 'コイン');
+    fireEvent.click(again);
+    if (!reducedMotion) {
+      expect(shop.dataset.phase).toBe('turning');
+      act(() => vi.advanceTimersByTime(2400));
+      act(() => vi.advanceTimersByTime(1500));
+      expect(shop.querySelector('.jewel-theater').dataset.still).toBe('false');
+      fireEvent.click(screen.getByRole('button', { name: '演出をスキップ' }));
+    }
+    expect(shop.dataset.phase).toBe('result');
+    expect(screen.getByText(/これで2まい/)).toBeTruthy();
+    const exhausted = screen.getByRole('button', { name: /もう一度引く/ });
+    expect(exhausted.disabled).toBe(true);
+    expect(screen.getByText(/あと50コイン/)).toBeTruthy();
+    fireEvent.click(exhausted);
+    expect(balance()).toMatchObject({ coins: 50, stickerCounts: { [stickerId]: 2 } });
+    fireEvent.click(screen.getByRole('button', { name: 'ホームへ' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    localStorage.removeItem(saveKey);
   });
 
   it('presents the result immediately when reduced motion is requested', () => {

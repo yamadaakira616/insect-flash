@@ -102,7 +102,6 @@ export default function GachaScreen({ state, onBack, onPull }) {
   const [skipMotion, setSkipMotion] = useState(false);
   const pending = useRef(false);
   const resultTitle = useRef(null);
-  const pullButton = useRef(null);
   const canPull = state.coins >= GACHA_COST;
   const series = prize?.sticker.series;
   const tier = capsuleSeries[series]?.tier ?? 'classic';
@@ -137,26 +136,24 @@ export default function GachaScreen({ state, onBack, onPull }) {
   }, [phase, phaseLength, tier, playing]);
 
   useEffect(() => {
-    if (phase === 'result') resultTitle.current?.focus({ preventScroll: true });
-  }, [phase]);
+    if (phase === 'result') {
+      pending.current = false;
+      resultTitle.current?.focus({ preventScroll: true });
+    }
+  }, [phase, prize]);
 
-  function handlePull() {
-    if (pending.current || phase !== 'idle' || !canPull) return;
+  function handlePull(event) {
+    if (pending.current || playing || !canPull || event.detail > 1) return;
     pending.current = true;
     const sticker = drawSticker();
     const previousCount = state.stickerCounts?.[sticker.id] ?? 0;
     onPull(sticker);
     setPrize({ sticker, count: previousCount + 1 });
     if (window.matchMedia?.(motionQuery)?.matches) skipShow();
-    else setPhase('turning');
-  }
-
-  function resetToIdle() {
-    pending.current = false;
-    setPrize(null);
-    setSkipMotion(false);
-    setPhase('idle');
-    requestAnimationFrame(() => pullButton.current?.focus({ preventScroll: true }));
+    else {
+      setSkipMotion(false);
+      setPhase('turning');
+    }
   }
 
   return (
@@ -173,7 +170,7 @@ export default function GachaScreen({ state, onBack, onPull }) {
           {phase === 'idle' ? (
             <>
               <div className="capsule-carousel"><CapsuleMachine /></div>
-              <button ref={pullButton} type="button" className="capsule-cta" onClick={handlePull} disabled={!canPull}>
+              <button type="button" className="capsule-cta" onClick={handlePull} disabled={!canPull}>
                 ガチャを引く <small>{GACHA_COST}コイン</small>
               </button>
               {!canPull && <p className="capsule-message">あと{GACHA_COST - state.coins}コインで引けます</p>}
@@ -194,8 +191,11 @@ export default function GachaScreen({ state, onBack, onPull }) {
                   <p className="capsule-series"><i className="capsule-swatch" aria-hidden="true" />{seriesLabels[series]}</p>
                   <h2 tabIndex={-1} ref={resultTitle}>{prize.sticker.name}</h2>
                   <p className="capsule-message">{prize.count === 1 ? 'はじめての1まい！ シールずかんに登録したよ。' : `これで${prize.count}まい！ シールずかんに追加したよ。`}</p>
-                  <button type="button" className="capsule-cta" onClick={onBack}>ホームへ</button>
-                  {canPull && <button type="button" className="capsule-secondary" onClick={resetToIdle}>ガチャの入口へ</button>}
+                  <button type="button" className="capsule-cta" onClick={handlePull} disabled={!canPull} aria-describedby={canPull ? undefined : 'redraw-shortfall'}>
+                    もう一度引く <small>{GACHA_COST}コイン</small>
+                  </button>
+                  {!canPull && <p id="redraw-shortfall" className="capsule-message">あと{GACHA_COST - state.coins}コインで引けます</p>}
+                  <button type="button" className="capsule-secondary" onClick={onBack}>ホームへ</button>
                 </div>
               )}
             </>

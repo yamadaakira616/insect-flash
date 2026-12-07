@@ -184,12 +184,13 @@ export function useGameState(worksheetHistory = EMPTY_WORKSHEET_HISTORY) {
   function pullGacha(sticker) {
     pullGachaResultRef.current = null;
     setState(s => {
+      if (s.coins < GACHA_COST) return s;
       const prevCount = s.stickerCounts[sticker.id] ?? 0;
       const isNew = prevCount === 0;
       pullGachaResultRef.current = { isNew, newCount: prevCount + 1 };
       return {
         ...s,
-        coins: Math.max(0, s.coins - GACHA_COST),
+        coins: s.coins - GACHA_COST,
         stickerCounts: {
           ...s.stickerCounts,
           [sticker.id]: prevCount + 1,
