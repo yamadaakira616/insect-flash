@@ -9,9 +9,15 @@ const picks = STICKERS.filter(sticker => sticker.collection === 'atelier-picks')
 const seriesLabels = Object.fromEntries(SERIES.map(({ id, label }) => [id, label]));
 const phaseOrder = ['turning', 'arrival', 'charge', 'burst', 'result'];
 const chargeLengths = { classic: 1550, aurora: 2050, legend: 2700, ultimate: 3250 };
-const seriesTiers = {
-  normal: 'classic', 'bonbon-drop': 'aurora', marshmallow: 'aurora', 'shaka-shaka': 'aurora',
-  'water-seal': 'aurora', oshiri: 'legend', special: 'legend', ultimate: 'ultimate',
+const capsuleSeries = {
+  normal: { tier: 'classic', colorName: 'パールホワイト' },
+  'bonbon-drop': { tier: 'aurora', colorName: 'チェリーピンク' },
+  marshmallow: { tier: 'aurora', colorName: 'ミントグリーン' },
+  'shaka-shaka': { tier: 'aurora', colorName: 'すみれ色' },
+  'water-seal': { tier: 'aurora', colorName: 'ソーダブルー' },
+  oshiri: { tier: 'legend', colorName: 'コーラルオレンジ' },
+  special: { tier: 'legend', colorName: 'ゴールド' },
+  ultimate: { tier: 'ultimate', colorName: '虹色' },
 };
 const statusText = {
   turning: 'ハンドルが回って、カプセルがころころ…',
@@ -56,6 +62,22 @@ function PicksShelf() {
   );
 }
 
+function CapsuleColorKey() {
+  return (
+    <details className="capsule-color-key">
+      <summary>カプセルの色をみる</summary>
+      <ul>
+        {SERIES.map(({ id, label }) => (
+          <li key={id} data-series={id}>
+            <i className="capsule-swatch" aria-hidden="true" />
+            <span>{label}<small>{capsuleSeries[id]?.colorName}</small></span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 export default function GachaScreen({ state, onBack, onPull }) {
   const [phase, setPhase] = useState('idle');
   const [prize, setPrize] = useState(null);
@@ -64,7 +86,8 @@ export default function GachaScreen({ state, onBack, onPull }) {
   const resultTitle = useRef(null);
   const pullButton = useRef(null);
   const canPull = state.coins >= GACHA_COST;
-  const tier = seriesTiers[prize?.sticker.series] ?? 'classic';
+  const series = prize?.sticker.series;
+  const tier = capsuleSeries[series]?.tier ?? 'classic';
   const playing = phase !== 'idle' && phase !== 'result';
 
   function skipShow() {
@@ -117,7 +140,7 @@ export default function GachaScreen({ state, onBack, onPull }) {
   }
 
   return (
-    <main className="capsule-shop" data-phase={phase} data-tier={tier}>
+    <main className="capsule-shop" data-phase={phase} data-tier={tier} data-series={series}>
       <header className="capsule-nav">
         <button type="button" onClick={onBack} className="capsule-back" aria-label="ホームにもどる">←</button>
         <h1>シールガチャ</h1>
@@ -147,7 +170,7 @@ export default function GachaScreen({ state, onBack, onPull }) {
                 </div>
               ) : (
                 <div className="capsule-receipt">
-                  <p className="capsule-series">{seriesLabels[prize.sticker.series]}</p>
+                  <p className="capsule-series"><i className="capsule-swatch" aria-hidden="true" />{seriesLabels[series]}</p>
                   <h2 tabIndex={-1} ref={resultTitle}>{prize.sticker.name}</h2>
                   <p className="capsule-message">{prize.count === 1 ? 'はじめての1まい！ シールずかんに登録したよ。' : `これで${prize.count}まい！ シールずかんに追加したよ。`}</p>
                   <button type="button" className="capsule-cta" onClick={onBack}>ホームへ</button>
@@ -157,7 +180,7 @@ export default function GachaScreen({ state, onBack, onPull }) {
             </>
           )}
         </section>
-        {phase === 'idle' && <PicksShelf />}
+        {phase === 'idle' && <><CapsuleColorKey /><PicksShelf /></>}
       </div>
     </main>
   );
