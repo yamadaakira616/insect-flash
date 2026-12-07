@@ -12,6 +12,13 @@ export const SERIES = [
 ];
 
 export const STICKERS = [
+  { id:'atelier-ramune-drop', name:'ぷくぷくラムネ', series:'bonbon-drop', collection:'atelier-picks', imagePath:B+'assets/atelier-picks/ramune-drop.webp' },
+  { id:'atelier-berry-daifuku', name:'いちご大福うさぎ', series:'marshmallow', collection:'atelier-picks', imagePath:B+'assets/atelier-picks/berry-daifuku.webp' },
+  { id:'atelier-comet-charm', name:'流れ星チャーム', series:'shaka-shaka', collection:'atelier-picks', imagePath:B+'assets/atelier-picks/comet-charm.webp' },
+  { id:'atelier-croissant-cat', name:'ねむねむクロにゃん', series:'normal', collection:'atelier-picks', imagePath:B+'assets/atelier-picks/croissant-cat.webp' },
+  { id:'atelier-shell-album', name:'真珠のシール帳', series:'normal', collection:'atelier-picks', imagePath:B+'assets/atelier-picks/shell-album.webp' },
+  { id:'atelier-melon-float', name:'星つぶメロンソーダ', series:'water-seal', collection:'atelier-picks', imagePath:B+'assets/atelier-picks/melon-float.webp' },
+
   // お部屋の相棒。相棒としては最初から使え、シールとしても集められる。
   { id:'room-bunny', name:'ほしのミルク', series:'normal', imagePath:B+'assets/room/buddy-bunny.webp' },
   { id:'room-kitten', name:'おはなのラテ', series:'normal', imagePath:B+'assets/room/buddy-kitten.webp' },
