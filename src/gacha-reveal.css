@@ -70,35 +70,61 @@
 .capsule-picks ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .6rem; list-style: none; }
 .capsule-picks li { display: grid; align-content: start; justify-items: center; gap: .25rem; text-align: center; background: #fffdfa; border: 1px solid #ead6d6; border-radius: .9rem; padding: .5rem .3rem .65rem; font-size: .75rem; font-weight: 750; line-height: 1.4; }
 .capsule-picks img { width: 100%; height: clamp(4rem, 18vw, 6rem); object-fit: contain; }
-.capsule-stage { --shell: #ea8da7; position: relative; width: min(100%, 17rem); height: 12.5rem; display: grid; place-items: center; isolation: isolate; }
-.capsule-stage[data-series='water-seal'] { --shell: #7ac8d8; }
-.capsule-stage[data-series='bonbon-drop'], .capsule-stage[data-series='marshmallow'] { --shell: #af98d7; }
-.capsule-stage[data-series='special'], .capsule-stage[data-series='oshiri'], .capsule-stage[data-series='ultimate'] { --shell: #e8b255; }
-.capsule-stage__halo { position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: radial-gradient(ellipse, #fffdf5 10%, #fff7ceaa 45%, transparent 71%); }
-.capsule-shell { position: absolute; width: 6.75rem; height: 6.75rem; }
-.capsule-shell__top, .capsule-shell__base { position: absolute; width: 100%; height: 51%; border: 2px solid #a87786; }
-.capsule-shell__top { top: 0; border-radius: 7rem 7rem .6rem .6rem; background: radial-gradient(ellipse at 34% 26%,#fff 0 5%,transparent 15%), linear-gradient(120deg,#fffef8,#f4e4ef 68%,#dccbd8); }
-.capsule-shell__base { bottom: 0; border-radius: .6rem .6rem 7rem 7rem; background: linear-gradient(130deg,#fff8,transparent 68%),var(--shell); box-shadow: inset 0 .25rem #fffa, inset -.25rem -.35rem .65rem #7a55632f; }
-.capsule-stage--opening .capsule-shell { animation: atelierCapsuleDrop .68s both; }
-.capsule-stage--opening .capsule-shell__top { animation: atelierLidLift .38s .72s both; }
-.capsule-stage--opening .capsule-shell__base { animation: atelierBaseDip .38s .72s both; }
-.capsule-stage--result .capsule-shell { display: none; }
-.capsule-stage__prize { width: 10.5rem; height: 10.5rem; object-fit: contain; filter: drop-shadow(0 .3rem .25rem #7b54652b); animation: atelierPrizeRise .55s both; }
-.capsule-stage__spark { position: absolute; top: 50%; left: 50%; width: .46rem; height: .7rem; background: var(--shell); border-radius: 70% 10%; opacity: 0; animation: atelierPetal .7s ease-out both; }
-.capsule-stage__spark:nth-of-type(3n) { background: #c3b36b; }
-@keyframes atelierCapsuleDrop {
-  0% { transform: translateY(-3.4rem) rotate(-16deg); opacity: .3; }
-  45% { transform: translateY(.62rem) rotate(7deg); opacity: 1; }
-  72% { transform: translateY(-.3rem) rotate(-4deg); }
-  100% { transform: none; }
+
+/* The brass-and-rose machine sits on a lit carousel plinth. */
+.capsule-carousel {
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  width: min(100%, 20rem); height: 15rem;
+  background: radial-gradient(ellipse closest-side, #fffce6 35%, #ffd8a966 78%, transparent);
 }
-@keyframes atelierLidLift { to { transform: translate(-.55rem,-2.2rem) rotate(-18deg); opacity: 0; } }
-@keyframes atelierBaseDip { to { transform: translate(.28rem,1rem) rotate(9deg); opacity: 0; } }
-@keyframes atelierPrizeRise { from { transform: translateY(.95rem) scale(.82); opacity: 0; } 72% { transform: translateY(-.12rem) scale(1.035); } to { opacity: 1; transform: none; } }
-@keyframes atelierPetal { 0% { transform: rotate(var(--angle)) translateY(-2.5rem) scale(.4); opacity: 0; } 30% { opacity: .9; } 100% { transform: rotate(var(--angle)) translateY(calc(-1 * var(--distance))) rotate(70deg); opacity: 0; } }
+.capsule-carousel::before {
+  content: ''; position: absolute; bottom: .55rem; width: 84%; height: 2.8rem; border-radius: 50%;
+  background: radial-gradient(ellipse, #ffe6bc 12%, #f8cc95 59%, #ffecbf 61% 67%, #aa7181 69% 71%, #e7ac93 72%);
+  box-shadow: 0 .44rem 0 #af7384, 0 .65rem .5rem #76445940; z-index: -1;
+}
+.machine-crest {
+  position: absolute; left: 50%; top: -.65rem; transform: translateX(-50%) rotate(45deg);
+  display: grid; place-items: center; width: 1.65rem; aspect-ratio: 1; border-radius: 35%;
+  color: #fff0b8; background: linear-gradient(130deg, #a86fab, #764b89 58%, #efacca);
+  border: .14rem solid #f4d391; box-shadow: .1rem .15rem .2rem #5c325953; font-style: normal;
+}
+.capsule-shop[data-phase='turning'] .capsule-machine__knob { animation: atelierTurn 1.25s cubic-bezier(.35,.02,.2,1) both; }
+.capsule-shop[data-phase='turning'] .capsule-machine__ball { animation: atelierTumble .72s ease-in-out 2 alternate; }
+.capsule-shop[data-phase='turning'] .capsule-machine__ball:nth-child(even) { animation-delay: -.28s; animation-direction: alternate-reverse; }
+.capsule-carousel--turning::after {
+  content: ''; position: absolute; right: 26%; bottom: 3.85rem; width: 2rem; aspect-ratio: 1;
+  border-radius: 50%; border: 1px solid #a16c92; background: radial-gradient(at 28% 22%,white,transparent 22%),
+    linear-gradient(155deg, #fde9d2 0 48%,#dfa2be 49%,#bd719b 68%,#96618a);
+  animation: atelierDispense .47s .94s both;
+}
+@keyframes atelierTurn { 0% {transform:rotate(0)} 70% {transform:rotate(316deg)} 100% {transform:rotate(360deg)} }
+@keyframes atelierTumble { 0% {transform:none} 44% {transform:translate(.15rem,-1rem) rotate(22deg)} 80% {transform:translate(-.25rem,-.3rem) rotate(-13deg)} 100% {transform:none} }
+@keyframes atelierDispense { from {transform:translateY(-1rem) scale(.2);opacity:0} 50% {opacity:1} to {transform:translateY(2.6rem) scale(1.25);opacity:1} }
+.capsule-shop:is([data-phase='arrival'],[data-phase='charge'],[data-phase='burst'],[data-phase='result']) .capsule-desk {
+  background: radial-gradient(ellipse at 50% 30%, #514260, #302745 58%, #261e37);
+  border-color: #b69a74; box-shadow: inset 0 0 0 .3rem #393044, inset 0 0 0 .38rem #b49470;
+}
+.capsule-shop:not([data-phase='idle']):not([data-phase='turning']) .capsule-desk::before {
+  height: 1px; inset: .78rem 15% auto; background: linear-gradient(90deg,transparent,#dfca9b,transparent);
+}
+.capsule-shop:not([data-phase='idle']):not([data-phase='turning']) .capsule-actions p,
+.capsule-shop .capsule-receipt { color: #fff6e4; }
+.capsule-shop:not([data-phase='turning']) .capsule-actions .capsule-secondary,
+.capsule-shop .capsule-receipt .capsule-secondary, .capsule-receipt .capsule-message { color: #f2e2ed; }
+.capsule-receipt .capsule-series { color: #ffe2a9; letter-spacing: .14em; }
+.capsule-receipt .capsule-cta { background: #ffdfa7; color: #4f344a; border-color: #ffe9c0; box-shadow: 0 .2rem #b99578; }
+.capsule-shop[data-phase='charge'][data-tier='ultimate'] .capsule-desk { background: radial-gradient(ellipse at 40% 32%, #443b72, #181c3b 75%); }
 @media (prefers-reduced-motion: reduce) {
   .capsule-shop *, .capsule-shop *::before, .capsule-shop *::after { animation: none !important; transition: none !important; }
-  .capsule-stage__spark { display: none; }
 }
-.capsule-stage[data-skip-motion='true'] .capsule-stage__prize { animation: none; }
-.capsule-stage[data-skip-motion='true'] .capsule-stage__spark { display: none; }
+
+/* Draw the whole screen into the same night sky as the open capsule. */
+.capsule-shop:is([data-phase='arrival'],[data-phase='charge'],[data-phase='burst'],[data-phase='result']) {
+  background-color: #251d39;
+  background-image: radial-gradient(1.5px 1.5px at 13px 25px, #fae1a078 95%,transparent),
+    radial-gradient(1px 1px at 52px 12px, #e4dafa67 95%,transparent),
+    radial-gradient(ellipse at 50% 28%, #654c71 0, transparent 63%),
+    linear-gradient(135deg,#32293d,#24213e 62%,#3d2c45);
+  background-size: 88px 73px, 127px 101px, cover, cover;
+}
+.capsule-shop:is([data-phase='arrival'],[data-phase='charge'],[data-phase='burst'],[data-phase='result']) .capsule-nav h1 { color: #ffefd8; }

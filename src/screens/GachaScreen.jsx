@@ -1,15 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { rollGacha, rollGachaLegend, rollGachaUltimate, SERIES, STICKERS } from '../data/stickers.js';
 import { GACHA_COST } from '../utils/gameLogic.js';
-import { playGachaSlowTick, playGachaReveal } from '../utils/sound.js';
+import { playCapsuleCue } from '../utils/sound.js';
+import CapsuleTheater from '../components/CapsuleTheater.jsx';
 import '../gacha-reveal.css';
 
 const picks = STICKERS.filter(sticker => sticker.collection === 'atelier-picks');
 const seriesLabels = Object.fromEntries(SERIES.map(({ id, label }) => [id, label]));
-const chimes = {
-  'bonbon-drop': 'rare', marshmallow: 'rare', 'shaka-shaka': 'superRare',
-  'water-seal': 'ultra', oshiri: 'ultra', special: 'legend', ultimate: 'legend',
+const phaseOrder = ['turning', 'arrival', 'charge', 'burst', 'result'];
+const chargeLengths = { classic: 1550, aurora: 2050, legend: 2700, ultimate: 3250 };
+const seriesTiers = {
+  normal: 'classic', 'bonbon-drop': 'aurora', marshmallow: 'aurora', 'shaka-shaka': 'aurora',
+  'water-seal': 'aurora', oshiri: 'legend', special: 'legend', ultimate: 'ultimate',
 };
+const statusText = {
+  turning: 'ハンドルが回って、カプセルがころころ…',
+  arrival: 'カプセルが落ちてきた！',
+  charge: 'カプセルの中に光が集まっていく…',
+  burst: '星のとびらが開いた！',
+};
+const motionQuery = '(prefers-reduced-motion: reduce)';
 
 function drawSticker() {
   const roll = Math.random();
@@ -26,24 +36,10 @@ function CapsuleMachine() {
           <span key={color} className={`capsule-machine__ball ball-${color}`}>✦</span>
         ))}
       </div>
-      <div className="capsule-machine__lid" />
+      <div className="capsule-machine__lid" /><i className="machine-crest">✦</i>
       <div className="capsule-machine__cabinet">
         <i className="capsule-machine__knob" /><i className="capsule-machine__chute" />
       </div>
-    </div>
-  );
-}
-
-function PrizeStage({ sticker, phase, skipMotion }) {
-  const open = phase === 'result';
-  return (
-    <div className={`capsule-stage capsule-stage--${phase}`} data-series={sticker.series} data-skip-motion={skipMotion} aria-hidden="true">
-      <div className="capsule-stage__halo" />
-      {open && Array.from({ length: 12 }, (_, i) => (
-        <i className="capsule-stage__spark" key={i} style={{ '--angle': `${i * 30}deg`, '--distance': i % 2 ? '5.7rem' : '6.5rem' }} />
-      ))}
-      <div className="capsule-shell"><i className="capsule-shell__top" /><i className="capsule-shell__base" /></div>
-      {open && <img className="capsule-stage__prize" src={sticker.imagePath} alt="" />}
     </div>
   );
 }
@@ -65,24 +61,41 @@ export default function GachaScreen({ state, onBack, onPull }) {
   const [prize, setPrize] = useState(null);
   const [skipMotion, setSkipMotion] = useState(false);
   const pending = useRef(false);
-  const timer = useRef(null);
   const resultTitle = useRef(null);
   const pullButton = useRef(null);
   const canPull = state.coins >= GACHA_COST;
+  const tier = seriesTiers[prize?.sticker.series] ?? 'classic';
+  const playing = phase !== 'idle' && phase !== 'result';
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  function skipShow() {
+    setSkipMotion(true);
+    setPhase('result');
+  }
+
+  useEffect(() => {
+    if (!playing) return;
+    const pref = window.matchMedia?.(motionQuery);
+    if (pref?.matches) {
+      skipShow();
+      return;
+    }
+    function onPreferenceChange(event) {
+      if (event.matches) skipShow();
+    }
+    pref?.addEventListener?.('change', onPreferenceChange);
+    const duration = { turning: 1450, arrival: 1350, charge: chargeLengths[tier], burst: 1800 };
+    const stopCue = playCapsuleCue(phase, tier);
+    const timer = setTimeout(() => setPhase(phaseOrder[phaseOrder.indexOf(phase) + 1]), duration[phase]);
+    return () => {
+      clearTimeout(timer);
+      stopCue?.();
+      pref?.removeEventListener?.('change', onPreferenceChange);
+    };
+  }, [phase, tier, playing]);
+
   useEffect(() => {
     if (phase === 'result') resultTitle.current?.focus({ preventScroll: true });
   }, [phase]);
-
-  function reveal(sticker, immediate = false) {
-    if (!pending.current) return;
-    clearTimeout(timer.current);
-    pending.current = false;
-    setSkipMotion(immediate);
-    setPhase('result');
-    playGachaReveal(chimes[sticker.series] ?? 'common');
-  }
 
   function handlePull() {
     if (pending.current || phase !== 'idle' || !canPull) return;
@@ -91,16 +104,12 @@ export default function GachaScreen({ state, onBack, onPull }) {
     const previousCount = state.stickerCounts?.[sticker.id] ?? 0;
     onPull(sticker);
     setPrize({ sticker, count: previousCount + 1 });
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      reveal(sticker, true);
-    } else {
-      setPhase('opening');
-      playGachaSlowTick();
-      timer.current = setTimeout(() => reveal(sticker), 1100);
-    }
+    if (window.matchMedia?.(motionQuery)?.matches) skipShow();
+    else setPhase('turning');
   }
 
   function resetToIdle() {
+    pending.current = false;
     setPrize(null);
     setSkipMotion(false);
     setPhase('idle');
@@ -108,7 +117,7 @@ export default function GachaScreen({ state, onBack, onPull }) {
   }
 
   return (
-    <main className="capsule-shop">
+    <main className="capsule-shop" data-phase={phase} data-tier={tier}>
       <header className="capsule-nav">
         <button type="button" onClick={onBack} className="capsule-back" aria-label="ホームにもどる">←</button>
         <h1>シールガチャ</h1>
@@ -116,9 +125,10 @@ export default function GachaScreen({ state, onBack, onPull }) {
       </header>
       <div className="capsule-content">
         <section className="capsule-desk">
+          {prize && <link rel="preload" as="image" href={prize.sticker.imagePath} />}
           {phase === 'idle' ? (
             <>
-              <CapsuleMachine />
+              <div className="capsule-carousel"><CapsuleMachine /></div>
               <button ref={pullButton} type="button" className="capsule-cta" onClick={handlePull} disabled={!canPull}>
                 ガチャを引く <small>{GACHA_COST}コイン</small>
               </button>
@@ -126,10 +136,14 @@ export default function GachaScreen({ state, onBack, onPull }) {
             </>
           ) : (
             <>
-              <PrizeStage phase={phase} sticker={prize.sticker} skipMotion={skipMotion} />
-              {phase === 'opening' ? (
-                <div className="capsule-actions"><p role="status">カプセルを開けています…</p>
-                  <button type="button" className="capsule-secondary" onClick={() => reveal(prize.sticker, true)}>演出をスキップ</button>
+              {phase === 'turning' ? (
+                <div className="capsule-carousel capsule-carousel--turning"><CapsuleMachine /></div>
+              ) : (
+                <CapsuleTheater phase={phase} tier={tier} sticker={prize.sticker} skipMotion={skipMotion} />
+              )}
+              {playing ? (
+                <div className="capsule-actions"><p role="status">{statusText[phase]}</p>
+                  <button type="button" className="capsule-secondary" onClick={skipShow}>演出をスキップ</button>
                 </div>
               ) : (
                 <div className="capsule-receipt">

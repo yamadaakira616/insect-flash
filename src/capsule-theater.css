@@ -1,0 +1,164 @@
+.jewel-theater {
+  --ink: #192244;
+  --sky: #625087;
+  --light: #ffacc8;
+  --gem: #e779a7;
+  --metal: linear-gradient(115deg, #916039, #fff2c6 19%, #dfac64 38%, #fff0b7 53%, #ab743c 76%, #f6d699 89%);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(17rem, 69vw, 20rem);
+  overflow: hidden;
+  border-radius: 1.2rem;
+  border: 1px solid #cba783;
+  background: radial-gradient(ellipse at 50% 110%, var(--sky), transparent 75%),
+    linear-gradient(150deg, var(--ink) 15%, #30284b 75%, var(--ink));
+  box-shadow: inset 0 0 0 3px #fff1bb19, 0 4px 12px #29223b38;
+}
+.jewel-theater[data-tier="aurora"] { --ink: #1a3147; --sky: #407f8a; --light: #a4ffed; --gem: #6dc3b6; }
+.jewel-theater[data-tier="legend"] { --ink: #35203f; --sky: #91594e; --light: #ffe1a3; --gem: #e7ab60; }
+.jewel-theater[data-tier="ultimate"] { --ink: #191849; --sky: #695897; --light: #e0cdff; --gem: #a194f3; }
+.jewel-theater::after {
+  content: ''; position: absolute; inset: .48rem; pointer-events: none;
+  border: 1px solid #e4c38278; border-radius: .85rem;
+  background: radial-gradient(circle at 50% 0, #ffdfa5 0 3px, transparent 4px),
+    radial-gradient(circle at 50% 100%, #ffdfa5 0 3px, transparent 4px);
+}
+.jewel-theater__sky, .jewel-theater__firmament, .jewel-theater__firework { position: absolute; inset: 0; pointer-events: none; }
+.jewel-theater__sky {
+  background: radial-gradient(1px 1px at 30% 10%, #fff8dcaa 95%, transparent) 0 0 / 43px 67px,
+    radial-gradient(1px 1px at 12% 77%, #f1ddffa8 90%, transparent) 7px 10px / 59px 49px;
+}
+.jewel-theater__sky i, .jewel-theater__firework i {
+  position: absolute; background: #ffe2a8;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.jewel-theater__firmament {
+  opacity: .5;
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--light) 44%, transparent), transparent 95%);
+}
+.jewel-theater[data-tier="aurora"] .jewel-theater__firmament,
+.jewel-theater[data-tier="ultimate"] .jewel-theater__firmament {
+  background: linear-gradient(126deg, transparent 22%, #8af4dd5c 40%, #a9baf566 48%, #f29bd855 56%, transparent 70%);
+}
+.jewel-theater[data-tier="legend"] .jewel-theater__firmament {
+  background: repeating-conic-gradient(from 5deg at 50% 53%, transparent 0 15deg, #ffcf7033 17deg, transparent 20deg);
+}
+.jewel-theater__dial, .jewel-theater__portrait, .jewel-orb {
+  position: absolute; inset: 0; margin: auto;
+}
+.jewel-theater__dial { width: min(77%, 16rem); aspect-ratio: 1; height: auto; max-height: 90%; }
+.jewel-theater__orbit {
+  position: absolute; inset: 5%; display: block; border-radius: 50%;
+  border: 1px solid #f4d591aa;
+  box-shadow: inset 0 0 0 3px #352942, inset 0 0 0 4px #dfb38377, 0 0 18px #f7d7921a;
+}
+.jewel-theater__orbit::before, .jewel-theater__orbit::after {
+  position: absolute; top: 50%; left: -3px; width: 6px; height: 6px; content: '';
+  transform: translateY(-50%) rotate(45deg); background: #f9d881; box-shadow: 0 0 8px #ffdf9a;
+}
+.jewel-theater__orbit::after { left: auto; right: -3px; }
+.jewel-theater__orbit--inner { inset: 11%; border-style: dashed; border-color: #ffd99872; box-shadow: none; transform: rotate(-52deg); }
+.jewel-theater__horizon {
+  position: absolute; inset: 20% -10%; transform: rotate(-25deg) scaleY(.46);
+  border: 2px solid #e6bb8c80; border-left-color: var(--light); border-radius: 50%;
+}
+.jewel-orb {
+  width: 8.75rem; height: 8.75rem;
+  filter: drop-shadow(.2rem .6rem .6rem #16132688);
+}
+.jewel-orb__half {
+  position: absolute; inset: 0; border: 2px solid #f9e9c7; border-radius: 50%;
+  background: radial-gradient(ellipse 18% 9% at 30% 23%, #fffdf3 0%, #fff9 55%, transparent 75%),
+    radial-gradient(circle at 72% 65%, var(--light) 0 2%, transparent 3%),
+    conic-gradient(from 165deg at 40% 62%, #56497833 0 30deg, #dafafa33 31deg 69deg, transparent 70deg 150deg, #ffffeb66 151deg 205deg, #7c638522 206deg 275deg, transparent 276deg),
+    radial-gradient(circle at 32% 28%, #fff9ef 0%, var(--light) 24%, var(--gem) 53%, #655180 91%);
+  box-shadow: inset -.4rem -.6rem .65rem #33234470, inset .16rem .18rem .22rem #fff9e8;
+}
+.jewel-orb__half::after {
+  content: ''; position: absolute; inset: calc(50% - 4px) 0 auto; height: 8px;
+  border-top: 1px solid #ffebbd; border-bottom: 1px solid #876034; background: var(--metal);
+}
+.jewel-orb__lid { clip-path: inset(0 0 50%); }
+.jewel-orb__cup { clip-path: inset(50% 0 0); }
+.jewel-orb__seal {
+  position: absolute; inset: 0; margin: auto; width: 2.5rem; height: 2.5rem;
+  display: grid; place-items: center; transform: rotate(45deg); border-radius: .5rem;
+  border: 1px solid #fff1d0; background: var(--metal); box-shadow: .12rem .18rem .2rem #543f716b;
+}
+.jewel-orb__seal span {
+  display: grid; width: 73%; height: 73%; place-content: center; border-radius: .3rem;
+  background: var(--ink); color: var(--light); font-size: 1.4rem; text-shadow: 0 0 5px #fff8;
+}
+.jewel-theater__portrait { width: min(59%, 11.8rem); aspect-ratio: 1; height: fit-content; display: grid; place-items: center; }
+.jewel-theater__mount {
+  position: absolute; inset: -3%; border-radius: .85rem; border: 2px solid #fbe5b8;
+  background: radial-gradient(circle at 45% 31%, #fffef1, #ffe8db 62%, #d4b7dd 90%);
+  box-shadow: 0 0 0 2px #8e6545, 0 0 0 5px #e5bd83, 0 0 2rem #f5dfad44;
+}
+.jewel-theater__portrait img {
+  position: relative; width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: .55rem;
+  filter: drop-shadow(0 .3rem .25rem #56375235);
+}
+.jewel-theater__firework i { top: 50%; left: 50%; width: 8px; height: 17px; background: var(--light); opacity: 0; }
+.jewel-theater__firework i:nth-child(3n) { background: #fff2c8; height: 11px; }
+.jewel-theater__ribbon {
+  position: absolute; display: grid; place-items: center; bottom: 9%; left: 16%; right: 16%; height: 2rem;
+  font: 700 1rem/1 Georgia, serif; letter-spacing: .32em; text-indent: .32em;
+  border-block: 1px solid #ffe3ab; color: #fff5cc;
+  background: linear-gradient(90deg, transparent, #633c48 20% 80%, transparent);
+  clip-path: polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);
+}
+.jewel-theater[data-tier="ultimate"] .jewel-theater__ribbon {
+  color: #fff7ff; background: linear-gradient(95deg, #49617d, #316975, #615388, #995d88, #615388);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jewel-theater[data-still="false"][data-phase="arrival"] .jewel-orb { animation: jewel-arrives 1.05s ease-out both; }
+  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-theater__orbit { animation: jewel-dial-turn 2.6s ease-out both; }
+  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-theater__orbit--inner { animation-direction: reverse; }
+  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-orb { animation: jewel-lift 1.35s ease-in-out alternate 2; }
+  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-theater__firmament { animation: jewel-gather 1.45s ease-out both; }
+  .jewel-theater[data-still="false"] .jewel-theater__ribbon { animation: jewel-banner .65s cubic-bezier(.18,.76,.25,1) both; }
+  .jewel-theater[data-still="false"][data-phase="burst"] .jewel-orb__lid { animation: jewel-lid .85s cubic-bezier(.25,.68,.4,1) both; }
+  .jewel-theater[data-still="false"][data-phase="burst"] .jewel-orb__cup { animation: jewel-cup .85s cubic-bezier(.23,.68,.45,1) both; }
+  .jewel-theater[data-still="false"][data-phase="burst"] .jewel-orb__seal { animation: jewel-unlock .33s ease-out both; }
+  .jewel-theater[data-still="false"][data-phase="burst"] .jewel-theater__portrait { animation: jewel-rise .95s .21s cubic-bezier(.2,.7,.23,1) both; }
+  .jewel-theater[data-still="false"] .jewel-theater__firework i { animation: jewel-flight .94s calc(.24s + var(--delay)) ease-out both; }
+}
+@keyframes jewel-arrives {
+  from { transform: translateY(-9rem) rotate(-54deg) scale(.65); opacity: 0; }
+  48% { transform: translateY(.7rem) rotate(11deg); opacity: 1; }
+  72% { transform: translateY(-.5rem) rotate(-5deg); }
+  to { transform: none; }
+}
+@keyframes jewel-dial-turn { from { rotate: -65deg; } to { rotate: 72deg; } }
+@keyframes jewel-lift { from { transform: none; } to { transform: translateY(-.32rem) scale(1.075); } }
+@keyframes jewel-gather { from { opacity: .28; scale: 1.45; } to { opacity: 1; scale: 1; } }
+@keyframes jewel-banner { from { transform: translateX(-90%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes jewel-lid { 15% { transform: translateY(-.18rem); } to { transform: translate(-1.4rem,-6.3rem) rotate(-30deg); opacity: 0; } }
+@keyframes jewel-cup { 15% { transform: translateY(.12rem); } to { transform: translate(1rem,4.5rem) rotate(19deg); opacity: 0; } }
+@keyframes jewel-unlock { to { transform: rotate(120deg) scale(.3); opacity: 0; } }
+@keyframes jewel-rise { from { transform: translateY(2rem) scale(.28); opacity: 0; } 70% { transform: translateY(-.2rem) scale(1.04); opacity: 1; } to { transform: none; } }
+@keyframes jewel-flight {
+  0% { transform: rotate(var(--angle)) translateY(-3rem) scale(.4); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: rotate(var(--angle)) translateY(calc(-1 * var(--reach))) scale(.55); opacity: 0; }
+}
+
+/* The top-tier burst unfurls a prism behind the prize. */
+.jewel-theater[data-tier="ultimate"][data-phase="burst"] .jewel-theater__firmament {
+  opacity: .85;
+  background: repeating-conic-gradient(from 6deg, transparent 0 8deg, #79e9de77 11deg, transparent 16deg,
+    #ffc57a66 21deg, transparent 26deg, #ef9ddd88 33deg, transparent 41deg);
+  mask-image: radial-gradient(ellipse, black 17%, #0009 60%, transparent 82%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jewel-theater[data-tier="ultimate"][data-phase="burst"][data-still="false"] .jewel-theater__firmament {
+    animation: atelierPrism 1.65s cubic-bezier(.2,.7,.2,1) both;
+  }
+}
+@keyframes atelierPrism {
+  from { transform: scale(.48) rotate(-22deg); opacity: .1; }
+  48% { opacity: .95; }
+  to { transform: scale(1.25) rotate(10deg); opacity: .62; }
+}

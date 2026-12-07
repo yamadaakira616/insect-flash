@@ -2,11 +2,11 @@ import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import GachaScreen from '../screens/GachaScreen.jsx';
+import { playCapsuleCue } from '../utils/sound.js';
 import { GACHA_COST } from '../utils/gameLogic.js';
 
 vi.mock('../utils/sound.js', () => ({
-  playGachaSlowTick: vi.fn(),
-  playGachaReveal: vi.fn(),
+  playCapsuleCue: vi.fn(),
 }));
 
 function setup(coins = GACHA_COST) {
@@ -19,6 +19,8 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('ガチャの開封', () => {
@@ -39,6 +41,25 @@ describe('ガチャの開封', () => {
     fireEvent.click(pull);
     expect(screen.queryByRole('button', { name: '演出をスキップ' })).toBeNull();
     expect(screen.getByRole('heading', { name: onPull.mock.calls[0][0].name })).toBeTruthy();
+  });
+
+  it('finishes the full ultimate sequence, stopping each sound cue and charging once', () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const stopCue = vi.fn();
+    playCapsuleCue.mockReturnValue(stopCue);
+    const { pull, onPull } = setup();
+    fireEvent.click(pull);
+    for (const [phase, next, duration] of [
+      ['turning', 'arrival', 1450], ['arrival', 'charge', 1350],
+      ['charge', 'burst', 3250], ['burst', 'result', 1800],
+    ]) {
+      expect(playCapsuleCue).toHaveBeenLastCalledWith(phase, 'ultimate');
+      act(() => vi.advanceTimersByTime(duration));
+      expect(document.querySelector('.capsule-shop').dataset.phase).toBe(next);
+    }
+    expect(stopCue).toHaveBeenCalledTimes(4);
+    expect(onPull).toHaveBeenCalledTimes(1);
   });
 
   it('does not start a draw without the required coins', () => {
