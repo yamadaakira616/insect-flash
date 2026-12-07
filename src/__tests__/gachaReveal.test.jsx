@@ -38,9 +38,10 @@ describe('ガチャの開封', () => {
 
     fireEvent.click(pull);
     expect(onPull.mock.calls[0][0].series).toBe(id);
-    for (const phase of ['turning', 'arrival', 'charge', 'burst', 'result']) {
+    for (const phase of ['turning', 'dispense', 'arrival', 'charge', 'unlock', 'burst', 'result']) {
       expect(shop.dataset.phase).toBe(phase);
       expect(shop.dataset.series).toBe(id);
+      expect(Boolean(shop.querySelector('.jewel-theater__portrait img'))).toBe(phase === 'burst' || phase === 'result');
       if (phase !== 'result') act(() => vi.advanceTimersToNextTimer());
     }
     expect(shop.querySelector('.capsule-series').textContent).toContain(label);
@@ -70,6 +71,26 @@ describe('ガチャの開封', () => {
     expect(screen.getByRole('main').dataset.series).toBe(onPull.mock.calls[0][0].series);
   });
 
+  it.each(['dispense', 'unlock'])('can skip the %s pause without restarting the reveal', target => {
+    vi.useFakeTimers();
+    const stopCue = vi.fn();
+    playCapsuleCue.mockReturnValue(stopCue);
+    const { pull, onPull } = setup();
+    fireEvent.click(pull);
+    for (const phase of ['turning', 'dispense', 'arrival', 'charge', 'unlock']) {
+      if (phase === target) break;
+      act(() => vi.advanceTimersToNextTimer());
+    }
+    const shop = screen.getByRole('main');
+    expect(shop.dataset.phase).toBe(target);
+    expect(shop.querySelector('.jewel-theater__portrait img')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '演出をスキップ' }));
+    act(() => vi.runAllTimers());
+    expect(shop.dataset.phase).toBe('result');
+    expect(stopCue.mock.calls.length).toBe(playCapsuleCue.mock.calls.length);
+    expect(onPull).toHaveBeenCalledTimes(1);
+  });
+
   it('finishes the full ultimate sequence, stopping each sound cue and charging once', () => {
     vi.useFakeTimers();
     vi.spyOn(Math, 'random').mockReturnValue(0);
@@ -78,14 +99,14 @@ describe('ガチャの開封', () => {
     const { pull, onPull } = setup();
     fireEvent.click(pull);
     for (const [phase, next, duration] of [
-      ['turning', 'arrival', 1450], ['arrival', 'charge', 1350],
-      ['charge', 'burst', 3250], ['burst', 'result', 1800],
+      ['turning', 'dispense', 2400], ['dispense', 'arrival', 1500], ['arrival', 'charge', 1450],
+      ['charge', 'unlock', 3900], ['unlock', 'burst', 1850], ['burst', 'result', 2000],
     ]) {
       expect(playCapsuleCue).toHaveBeenLastCalledWith(phase, 'ultimate');
       act(() => vi.advanceTimersByTime(duration));
       expect(document.querySelector('.capsule-shop').dataset.phase).toBe(next);
     }
-    expect(stopCue).toHaveBeenCalledTimes(4);
+    expect(stopCue).toHaveBeenCalledTimes(6);
     expect(onPull).toHaveBeenCalledTimes(1);
   });
 

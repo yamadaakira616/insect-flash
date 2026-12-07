@@ -119,36 +119,82 @@
   color: #fff0b8; background: linear-gradient(130deg, #a86fab, #764b89 58%, #efacca);
   border: .14rem solid #f4d391; box-shadow: .1rem .15rem .2rem #5c325953; font-style: normal;
 }
-.capsule-shop[data-phase='turning'] .capsule-machine__knob { animation: atelierTurn 1.25s cubic-bezier(.35,.02,.2,1) both; }
-.capsule-carousel--turning .machine-crest, .capsule-carousel--turning .capsule-machine__lid {
+.capsule-shop[data-scene='machine'] .capsule-desk {
+  background: radial-gradient(ellipse at 50% 65%, #704763, #39243d 62%, #241e32);
+  border-color: #b69a74; box-shadow: inset 0 0 0 .34rem #362b3d, inset 0 0 0 .42rem #c9a277;
+}
+.capsule-shop[data-scene='machine'] .capsule-desk::before {
+  height: .6rem; background: repeating-linear-gradient(100deg, #ad714f 0 .45rem, #f4d599 .5rem .9rem, #68475b 1rem 1.2rem);
+}
+.capsule-carousel--show { width: min(100%, 22rem); height: 17rem; background: radial-gradient(ellipse at 50% 72%, #f1bd9b70, transparent 65%); }
+.capsule-carousel--show .capsule-machine { transform-origin: 50% 92%; margin-top: .9rem; }
+.machine-proscenium {
+  position: absolute; inset: .12rem 2% auto; height: 3.1rem; display: flex; justify-content: space-around;
+  background: radial-gradient(ellipse 65% 140% at 50% 142%, transparent 94%, #e6c17c 96%, #75505e 98%, transparent);
+}
+.machine-proscenium i {
+  width: .48rem; height: .48rem; margin-top: calc(.3rem + var(--arch)); border-radius: 50%;
+  background: #ffedb9; box-shadow: 0 0 .15rem #fff4d0, 0 0 .58rem #ffe098;
+}
+.machine-footlights { position: absolute; inset: 1.2rem 0 1.6rem; z-index: -1; overflow: hidden; }
+.machine-footlights::before, .machine-footlights::after {
+  content: ''; position: absolute; inset: 0; transform-origin: 14% 2%;
+  background: conic-gradient(from 139deg at 14% 2%, transparent, #f5c88655 7deg, #fff4b614 17deg, transparent 23deg);
+  mask-image: linear-gradient(transparent, black 8% 85%, transparent);
+}
+.machine-footlights::after { transform-origin: 86% 2%; background: conic-gradient(from 197deg at 86% 2%, transparent, #ffe5b614 6deg, #f7b5e55c 16deg, transparent 23deg); }
+.capsule-carousel--show .machine-crest { box-shadow: 0 0 .7rem #ffdda2; }
+.capsule-carousel--show .capsule-machine__chute { background: #3b2739; }
+.chute-shutter {
+  position: absolute; inset: -.03rem; display: grid; place-items: center; overflow: hidden;
+  border-radius: inherit; color: #fff0b3; font: normal .98rem/1 Georgia, serif; transform-origin: top;
+  background: repeating-linear-gradient(to bottom, #a36d67 0 .24rem, #704c58 .27rem .34rem);
+  border-bottom: 2px solid #ffcf94;
+}
+.capsule-shop[data-phase='turning'] .capsule-machine__knob { animation: atelierTurn var(--phase-duration) ease-in-out both; }
+.capsule-shop[data-phase='turning'] .capsule-machine__ball { animation: atelierTumble .82s ease-in-out 2 alternate; }
+.capsule-shop[data-phase='turning'] .capsule-machine__ball:nth-child(even) { animation-delay: .2s; animation-direction: alternate-reverse; }
+.capsule-shop[data-phase='turning'] .capsule-machine { animation: machineWindup var(--phase-duration) ease-in-out both; }
+.capsule-shop[data-phase='turning'] .machine-proscenium i { animation: machineLamp .7s calc(var(--lamp) * .16s) ease-out both; }
+.capsule-shop[data-phase='turning'] .machine-footlights::before { animation: machineSweep var(--phase-duration) ease-in-out both; }
+.capsule-shop[data-phase='turning'] .machine-footlights::after { animation: machineSweep var(--phase-duration) ease-in-out reverse both; }
+.capsule-shop[data-phase='dispense'] .machine-crest, .capsule-shop[data-phase='dispense'] .capsule-machine__lid {
   background: var(--capsule-finish); border-color: var(--sky);
 }
-.capsule-carousel--turning .capsule-machine__chute {
-  border-color: var(--light); box-shadow: inset 0 .45rem var(--ink), 0 0 .7rem var(--gem);
+.capsule-shop[data-phase='dispense'] .capsule-machine__chute {
+  border-color: var(--light); box-shadow: inset 0 .45rem var(--ink), 0 0 .8rem var(--gem);
 }
-.capsule-shop[data-phase='turning'] .capsule-machine__ball { animation: atelierTumble .72s ease-in-out 2 alternate; }
-.capsule-shop[data-phase='turning'] .capsule-machine__ball:nth-child(even) { animation-delay: -.28s; animation-direction: alternate-reverse; }
-.capsule-carousel--turning::after {
-  content: ''; position: absolute; right: 26%; bottom: 3.85rem; width: 2rem; aspect-ratio: 1;
+.capsule-shop[data-phase='dispense'] .chute-shutter { animation: machineShutter .8s ease-in-out both; }
+.capsule-shop[data-phase='dispense'] .capsule-machine__chute::after {
+  content: ''; position: absolute; width: 2rem; aspect-ratio: 1; left: calc(50% - 1rem); top: 0;
   border-radius: 50%; border: 1px solid var(--sky);
   background: radial-gradient(at 28% 22%, white, transparent 22%),
     linear-gradient(155deg, transparent 47%, #fff5cf 48% 51%, transparent 52%), var(--capsule-finish);
-  box-shadow: inset -.1rem -.18rem .22rem #33234455, 0 0 .4rem var(--light);
-  animation: atelierDispense .47s .94s both;
+  box-shadow: inset -.1rem -.18rem .22rem #33234455, 0 0 .55rem var(--light);
+  animation: atelierDispense .72s .78s both;
 }
-@keyframes atelierTurn { 0% {transform:rotate(0)} 70% {transform:rotate(316deg)} 100% {transform:rotate(360deg)} }
+@keyframes atelierTurn { 0% {transform:rotate(0)} 28% {transform:rotate(170deg)} 42% {transform:rotate(155deg)} 76% {transform:rotate(394deg)} 92%,100% {transform:rotate(360deg)} }
 @keyframes atelierTumble { 0% {transform:none} 44% {transform:translate(.15rem,-1rem) rotate(22deg)} 80% {transform:translate(-.25rem,-.3rem) rotate(-13deg)} 100% {transform:none} }
-@keyframes atelierDispense { from {transform:translateY(-1rem) scale(.2);opacity:0} 50% {opacity:1} to {transform:translateY(2.6rem) scale(1.25);opacity:1} }
-.capsule-shop:is([data-phase='arrival'],[data-phase='charge'],[data-phase='burst'],[data-phase='result']) .capsule-desk {
+@keyframes machineWindup { 0%, 33%, 100% {transform:none} 18% {transform:rotate(-2deg)} 62% {transform:rotate(2deg)} 80% {transform:scale(1.035,.975)} 90% {transform:scale(.99,1.01)} }
+@keyframes machineLamp { from {opacity:.24; transform:scale(.72)} to {opacity:1; transform:none} }
+@keyframes machineSweep { from {transform:rotate(-12deg)} to {transform:rotate(8deg)} }
+@keyframes machineShutter { 0%, 13% {transform:none} 40% {transform:scaleY(.74)} 57% {transform:scaleY(.74)} to {transform:scaleY(.09)} }
+@keyframes atelierDispense {
+  from {transform:translateY(-.4rem) scale(.25); opacity:0}
+  18% {opacity:1} 56% {transform:translate(-.25rem,2.8rem) rotate(38deg) scale(1.08,.94)}
+  78% {transform:translate(-.5rem,2.17rem) rotate(56deg) scale(.98,1.03)}
+  to {transform:translate(-.7rem,2.7rem) rotate(70deg); opacity:1}
+}
+.capsule-shop[data-scene='theater'] .capsule-desk {
   background: radial-gradient(ellipse at 50% 30%, var(--sky), var(--ink) 58%, #261e37);
   border-color: #b69a74; box-shadow: inset 0 0 0 .3rem #393044, inset 0 0 0 .38rem #b49470;
 }
-.capsule-shop:not([data-phase='idle']):not([data-phase='turning']) .capsule-desk::before {
+.capsule-shop[data-scene='theater'] .capsule-desk::before {
   height: 1px; inset: .78rem 15% auto; background: linear-gradient(90deg,transparent,#dfca9b,transparent);
 }
-.capsule-shop:not([data-phase='idle']):not([data-phase='turning']) .capsule-actions p,
+.capsule-shop .capsule-actions p,
 .capsule-shop .capsule-receipt { color: #fff6e4; }
-.capsule-shop:not([data-phase='turning']) .capsule-actions .capsule-secondary,
+.capsule-shop .capsule-actions .capsule-secondary,
 .capsule-shop .capsule-receipt .capsule-secondary, .capsule-receipt .capsule-message { color: #f2e2ed; }
 .capsule-receipt .capsule-series {
   display: inline-flex; align-items: center; gap: .42rem; padding: .25rem .72rem .25rem .3rem;
@@ -161,7 +207,7 @@
 }
 
 /* Draw the whole screen into the same night sky as the open capsule. */
-.capsule-shop:is([data-phase='arrival'],[data-phase='charge'],[data-phase='burst'],[data-phase='result']) {
+.capsule-shop[data-scene='theater'] {
   background-color: #251d39;
   background-image: radial-gradient(1.5px 1.5px at 13px 25px, #fae1a078 95%,transparent),
     radial-gradient(1px 1px at 52px 12px, #e4dafa67 95%,transparent),
@@ -169,4 +215,4 @@
     linear-gradient(135deg,#32293d,#24213e 62%,#3d2c45);
   background-size: 88px 73px, 127px 101px, cover, cover;
 }
-.capsule-shop:is([data-phase='arrival'],[data-phase='charge'],[data-phase='burst'],[data-phase='result']) .capsule-nav h1 { color: #ffefd8; }
+.capsule-shop[data-scene='theater'] .capsule-nav h1 { color: #ffefd8; }

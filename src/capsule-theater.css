@@ -59,6 +59,29 @@
   position: absolute; inset: 20% -10%; transform: rotate(-25deg) scaleY(.46);
   border: 2px solid #e6bb8c80; border-left-color: var(--light); border-radius: 50%;
 }
+.jewel-theater__infall, .jewel-theater__corona {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.jewel-theater__infall i {
+  position: absolute; top: 50%; left: 50%; width: 3px; height: 2rem;
+  margin: -1rem 0 0 -1px; border-radius: 99%;
+  background: linear-gradient(transparent, var(--light) 75%, #fffceb);
+  transform: rotate(var(--angle)) translateY(-8.4rem); opacity: 0;
+}
+.jewel-theater__infall i::after {
+  content: ''; position: absolute; bottom: 0; left: -2px; width: 7px; height: 7px;
+  transform: rotate(45deg); background: #fffae0; box-shadow: 0 0 .45rem var(--light);
+}
+.jewel-theater__corona {
+  margin: auto; width: min(78%, 16rem); height: auto; aspect-ratio: 1;
+  background: repeating-conic-gradient(from -6deg, transparent 0deg 14deg, var(--light) 15deg, transparent 18deg 27deg);
+  mask-image: radial-gradient(circle, transparent 18%, black 38%, transparent 72%);
+}
+.jewel-theater__firework::before, .jewel-theater__firework::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 9rem; height: 9rem;
+  border: .19rem double var(--light); border-radius: 50%;
+  box-shadow: 0 0 .65rem var(--gem), inset 0 0 .4rem var(--gem); opacity: 0;
+}
 .jewel-orb {
   width: 8.75rem; height: 8.75rem;
   filter: drop-shadow(.2rem .6rem .6rem #16132688);
@@ -77,6 +100,26 @@
 }
 .jewel-orb__lid { clip-path: inset(0 0 50%); }
 .jewel-orb__cup { clip-path: inset(50% 0 0); }
+.jewel-orb__seam {
+  position: absolute; inset: calc(50% - 2px) -20% auto; height: 4px;
+  border-radius: 50%; background: linear-gradient(90deg, transparent, var(--light) 14%, #fffdf1 45% 55%, var(--light) 86%, transparent);
+  box-shadow: 0 0 .5rem .09rem var(--light);
+}
+.jewel-theater__locks {
+  position: absolute; inset: auto 0 calc(50% + 4.1rem); display: flex;
+  align-items: end; justify-content: center; gap: .8rem; filter: drop-shadow(0 .15rem .14rem #181322);
+}
+.jewel-theater__locks i {
+  --delay: .18s;
+  position: relative; width: 1.35rem; aspect-ratio: 1; transform: rotate(45deg); border-radius: .3rem;
+  background: var(--metal); border: 1px solid #f6da9a; box-shadow: 0 0 .7rem var(--gem);
+}
+.jewel-theater__locks i:nth-child(2) { --delay: .68s; bottom: .45rem; }
+.jewel-theater__locks i:nth-child(3) { --delay: 1.16s; }
+.jewel-theater__locks i::after {
+  content: ''; position: absolute; inset: 12%; transform: rotate(-45deg);
+  background: var(--light); clip-path: polygon(50% 0,61% 35%,98% 36%,68% 59%,80% 97%,50% 74%,20% 97%,32% 59%,2% 36%,39% 35%);
+}
 .jewel-orb__seal {
   position: absolute; inset: 0; margin: auto; width: 2.5rem; height: 2.5rem;
   display: grid; place-items: center; transform: rotate(45deg); border-radius: .5rem;
@@ -102,6 +145,9 @@
 }
 .jewel-theater__firework i { top: 50%; left: 50%; width: 8px; height: 17px; background: var(--light); opacity: 0; }
 .jewel-theater__firework i:nth-child(3n) { background: #fff2c8; height: 11px; }
+.jewel-theater[data-tier="ultimate"] .jewel-theater__firework i:nth-child(4n + 1) { background: #8df7de; }
+.jewel-theater[data-tier="ultimate"] .jewel-theater__firework i:nth-child(4n + 2) { background: #ffaaca; }
+.jewel-theater[data-tier="ultimate"] .jewel-theater__firework i:nth-child(4n + 3) { background: #ffe09b; }
 .jewel-theater__ribbon {
   position: absolute; display: grid; place-items: center; bottom: 9%; left: 16%; right: 16%; height: 2rem;
   font: 700 1rem/1 Georgia, serif; letter-spacing: .32em; text-indent: .32em;
@@ -114,16 +160,25 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .jewel-theater[data-still="false"][data-phase="arrival"] .jewel-orb { animation: jewel-arrives 1.05s ease-out both; }
-  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-theater__orbit { animation: jewel-dial-turn 2.6s ease-out both; }
+  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-theater__orbit { animation: jewel-dial-turn var(--phase-duration, 2.1s) ease-in-out both; }
   .jewel-theater[data-still="false"][data-phase="charge"] .jewel-theater__orbit--inner { animation-direction: reverse; }
-  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-orb { animation: jewel-lift 1.35s ease-in-out alternate 2; }
-  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-theater__firmament { animation: jewel-gather 1.45s ease-out both; }
+  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-orb { animation: jewel-lift var(--phase-duration, 2.1s) ease-in-out both; }
+  .jewel-theater[data-still="false"][data-phase="charge"] .jewel-theater__firmament { animation: jewel-gather var(--phase-duration, 2.1s) ease-out both; }
+  .jewel-theater[data-still="false"] .jewel-theater__infall i { animation: jewel-infall calc((var(--phase-duration, 2.1s) - .5s) / 2) var(--delay) ease-in 2 both; }
+  .jewel-theater[data-still="false"][data-phase="unlock"] .jewel-orb { animation: jewel-hold 1.85s ease-in-out both; }
+  .jewel-theater[data-still="false"][data-phase="unlock"] .jewel-theater__firmament { opacity: .22; }
+  .jewel-theater[data-still="false"] .jewel-theater__locks i { animation: jewel-pin .32s var(--delay) ease-out both; }
+  .jewel-theater[data-still="false"] .jewel-orb__seam { animation: jewel-seam .65s 1.2s ease-in both; }
+  .jewel-theater[data-still="false"][data-phase="burst"] .jewel-orb { transform: scale(1.14); }
   .jewel-theater[data-still="false"] .jewel-theater__ribbon { animation: jewel-banner .65s cubic-bezier(.18,.76,.25,1) both; }
   .jewel-theater[data-still="false"][data-phase="burst"] .jewel-orb__lid { animation: jewel-lid .85s cubic-bezier(.25,.68,.4,1) both; }
   .jewel-theater[data-still="false"][data-phase="burst"] .jewel-orb__cup { animation: jewel-cup .85s cubic-bezier(.23,.68,.45,1) both; }
   .jewel-theater[data-still="false"][data-phase="burst"] .jewel-orb__seal { animation: jewel-unlock .33s ease-out both; }
-  .jewel-theater[data-still="false"][data-phase="burst"] .jewel-theater__portrait { animation: jewel-rise .95s .21s cubic-bezier(.2,.7,.23,1) both; }
-  .jewel-theater[data-still="false"] .jewel-theater__firework i { animation: jewel-flight .94s calc(.24s + var(--delay)) ease-out both; }
+  .jewel-theater[data-still="false"][data-phase="burst"] .jewel-theater__portrait { animation: jewel-rise 1.18s .18s cubic-bezier(.2,.7,.23,1) both; }
+  .jewel-theater[data-still="false"] .jewel-theater__corona { animation: jewel-corona 1.8s ease-out both; }
+  .jewel-theater[data-still="false"] .jewel-theater__firework::before { animation: jewel-wave 1.05s .08s ease-out both; }
+  .jewel-theater[data-still="false"] .jewel-theater__firework::after { animation: jewel-wave 1.16s .38s ease-out both; }
+  .jewel-theater[data-still="false"] .jewel-theater__firework i { animation: jewel-flight 1.24s calc(.28s + var(--delay)) ease-out both; }
 }
 @keyframes jewel-arrives {
   from { transform: translateY(-9rem) rotate(-54deg) scale(.65); opacity: 0; }
@@ -132,13 +187,32 @@
   to { transform: none; }
 }
 @keyframes jewel-dial-turn { from { rotate: -65deg; } to { rotate: 72deg; } }
-@keyframes jewel-lift { from { transform: none; } to { transform: translateY(-.32rem) scale(1.075); } }
+@keyframes jewel-lift { from { transform: none; } 54% { transform: translateY(-.55rem) scale(1.04); } to { transform: scale(1.12); } }
+@keyframes jewel-infall {
+  from { opacity: 0; transform: rotate(var(--angle)) translateY(-9.1rem) scaleY(.4); }
+  35% { opacity: .9; }
+  to { opacity: 0; transform: rotate(calc(var(--angle) + 16deg)) translateY(-3.6rem) scaleY(1.4); }
+}
+@keyframes jewel-hold {
+  from, 58% { transform: scale(1.12); }
+  73% { transform: scale(1.1) rotate(-2deg); }
+  87% { transform: scale(1.13) rotate(1deg); }
+  to { transform: scale(1.14); }
+}
+@keyframes jewel-pin {
+  from { opacity: .28; transform: rotate(45deg) scale(.76); }
+  72% { opacity: 1; transform: rotate(45deg) scale(1.2); }
+  to { opacity: 1; transform: rotate(45deg) scale(1); }
+}
+@keyframes jewel-seam { from { opacity: 0; transform: scaleX(.12); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes jewel-corona { from { opacity: 0; transform: scale(.35) rotate(-13deg); } 32% { opacity: .84; } to { opacity: .24; transform: scale(1.65) rotate(12deg); } }
+@keyframes jewel-wave { from { opacity: 0; transform: scale(.45); } 24% { opacity: .9; } to { opacity: 0; transform: scale(2.3); } }
 @keyframes jewel-gather { from { opacity: .28; scale: 1.45; } to { opacity: 1; scale: 1; } }
 @keyframes jewel-banner { from { transform: translateX(-90%); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes jewel-lid { 15% { transform: translateY(-.18rem); } to { transform: translate(-1.4rem,-6.3rem) rotate(-30deg); opacity: 0; } }
-@keyframes jewel-cup { 15% { transform: translateY(.12rem); } to { transform: translate(1rem,4.5rem) rotate(19deg); opacity: 0; } }
+@keyframes jewel-lid { 15% { transform: translateY(-.3rem); } to { transform: translate(-2.8rem,-7.2rem) rotate(-39deg); opacity: 0; } }
+@keyframes jewel-cup { 15% { transform: translateY(.2rem); } to { transform: translate(2rem,6.2rem) rotate(31deg); opacity: 0; } }
 @keyframes jewel-unlock { to { transform: rotate(120deg) scale(.3); opacity: 0; } }
-@keyframes jewel-rise { from { transform: translateY(2rem) scale(.28); opacity: 0; } 70% { transform: translateY(-.2rem) scale(1.04); opacity: 1; } to { transform: none; } }
+@keyframes jewel-rise { from { transform: perspective(34rem) translateY(2rem) rotateY(-62deg) scale(.28); opacity: 0; } 70% { transform: perspective(34rem) translateY(-.3rem) rotateY(5deg) scale(1.05); opacity: 1; } to { transform: none; } }
 @keyframes jewel-flight {
   0% { transform: rotate(var(--angle)) translateY(-3rem) scale(.4); opacity: 0; }
   20% { opacity: 1; }

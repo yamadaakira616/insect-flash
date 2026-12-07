@@ -9,11 +9,12 @@ const sky = [
 
 const cutins = { legend: 'LEGEND', ultimate: 'ULTIMATE' };
 
-function CrystalCapsule() {
+function CrystalCapsule({ unlocking }) {
   return (
     <div className="jewel-orb">
       <div className="jewel-orb__half jewel-orb__lid" />
       <div className="jewel-orb__half jewel-orb__cup" />
+      {unlocking && <i className="jewel-orb__seam" />}
       <div className="jewel-orb__seal"><span>✦</span></div>
     </div>
   );
@@ -30,12 +31,23 @@ export default function CapsuleTheater({ phase, tier, sticker, skipMotion }) {
         ))}
       </div>
       <div className="jewel-theater__firmament" />
+      {phase === 'charge' && (
+        <div className="jewel-theater__infall">
+          {Array.from({ length: 12 }, (_, i) => (
+            <i key={i} style={{ '--angle': (i * 30 + 8) + 'deg', '--delay': (i % 4 * 160) + 'ms' }} />
+          ))}
+        </div>
+      )}
+      {phase === 'burst' && <div className="jewel-theater__corona" />}
       <div className="jewel-theater__dial">
         <span className="jewel-theater__orbit" />
         <span className="jewel-theater__orbit jewel-theater__orbit--inner" />
         <span className="jewel-theater__horizon" />
       </div>
-      {phase !== 'result' && <CrystalCapsule />}
+      {phase !== 'result' && <CrystalCapsule unlocking={phase === 'unlock'} />}
+      {phase === 'unlock' && (
+        <div className="jewel-theater__locks"><i /><i /><i /></div>
+      )}
       {showingPrize && (
         <div className="jewel-theater__portrait">
           <div className="jewel-theater__mount" />
