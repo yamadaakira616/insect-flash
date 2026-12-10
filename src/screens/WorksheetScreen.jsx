@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { WORKSHEET_SECTIONS, WORKSHEET_SET_COUNT } from '../utils/worksheetQuestions.js';
 import { isWorksheetAnswered, WORKSHEET_MODE_LABELS, WORKSHEET_TEST_REWARD } from '../utils/worksheetProgress.js';
 import '../worksheet.css';
+import '../learning-ui.css';
 
 const MODES = [
   { id: 'test', description: '5分で100問にチャレンジ' },
@@ -447,7 +448,7 @@ export default function WorksheetScreen({ onExit, initialView = 'menu', buddyIma
 
   return (
     <main className="worksheet-shell" ref={rootRef}>
-      <header className="worksheet-top">
+      <header className="worksheet-top" data-in-menu={isMenu}>
         <button type="button" className="worksheet-button" onClick={back}>
           {shownRecord && openedRecord ? '← 記録' : isPlaying || shownRecord || (isHistory && initialView !== 'history') ? '← メニュー' : '← もどる'}
         </button>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import CollectionHeader from '../components/CollectionHeader.jsx';
 import { SQUEEZES } from '../data/squeeze.js';
 import {
   playSqueezeSquish, playSqueezeBounce, playSqueezePop,
@@ -87,18 +88,20 @@ function SqueezePlayModal({ squeeze, count, onClose }) {
     playSqueezeBounce();
   }
 
+  const closeButton = useRef(null);
+  useEffect(() => { closeButton.current?.focus(); }, []);
+
   const squishScaleY = 1 - gauge * 0.45;
   const squishScaleX = 1 + gauge * 0.3;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center p-6"
-         style={{ background: 'rgba(8,51,68,0.9)' }}
-         onClick={onClose}>
-      <div className="flex flex-col items-center gap-5"
+    <div className="collection-overlay squeeze-overlay" role="dialog" aria-modal="true" aria-labelledby="squeeze-name"
+         onClick={onClose} onKeyDown={event => { if (event.key === 'Escape') onClose(); }}>
+      <div className="squeeze-play-sheet"
            onClick={e => e.stopPropagation()}
            style={{ touchAction: 'none' }}>
-        <h3 className="text-2xl font-black text-white">{squeeze.name}</h3>
-        <p className="text-sm font-bold" style={{ color: '#a5f3fc' }}>
+        <h2 id="squeeze-name">{squeeze.name}</h2>
+        <p className="squeeze-play-count">
           {squeeze.rarity === 'rare' ? '⭐ レア' : 'ノーマル'}・{count}こ持ってる
         </p>
 
@@ -124,11 +127,11 @@ function SqueezePlayModal({ squeeze, count, onClose }) {
             }}/>
           ))}
           <div style={{
-            width: 230, height: 230, borderRadius: 32,
+            width: 'min(210px, 60vw)', height: 'min(210px, 60vw)', borderRadius: 24,
             background: 'white',
             boxShadow: squeeze.rarity === 'rare'
-              ? '0 0 0 4px gold, 0 0 40px rgba(251,191,36,0.6)'
-              : '0 0 0 4px #a5f3fc, 0 0 30px rgba(34,211,238,0.4)',
+              ? '0 0 0 4px #ead1a4, 0 12px 40px #b0863840'
+              : '0 0 0 4px #d8c4e8, 0 12px 40px #795ba436',
             transform: popped
               ? 'scale(1.12)'
               : `scaleY(${squishScaleY}) scaleX(${squishScaleX})`,
@@ -141,13 +144,11 @@ function SqueezePlayModal({ squeeze, count, onClose }) {
           </div>
         </div>
 
-        <p className="font-bold text-center" style={{ color: '#67e8f9' }}>
+        <p className="squeeze-instruction">
           {holding ? '💪 ぎゅ〜〜っ!' : popped ? '💥 ポンッ!' : '👇 ながおしでにぎってあそぼう!'}
         </p>
 
-        <button onClick={onClose}
-                className="px-10 py-3 rounded-2xl font-black text-white active:scale-95 transition-transform"
-                style={{ background: 'linear-gradient(135deg,#22d3ee,#0891b2)' }}>
+        <button ref={closeButton} type="button" onClick={onClose} className="collection-primary">
           とじる
         </button>
       </div>
@@ -161,111 +162,68 @@ function SqueezePlayModal({ squeeze, count, onClose }) {
   );
 }
 
-// ===== 棚のセル =====
 function ShelfCell({ squeeze, count, onOpen }) {
-  const owned = count >= 1;
-  return (
-    <button
-      onClick={() => owned && onOpen(squeeze)}
-      disabled={!owned}
-      aria-label={owned ? squeeze.name : 'ひみつのスクイーズ'}
-      className="relative rounded-xl overflow-hidden active:scale-95 transition-transform"
-      style={{
-        aspectRatio: '1',
-        background: owned ? 'white' : 'rgba(0,0,0,0.25)',
-        border: squeeze.rarity === 'rare'
-          ? '2px solid gold'
-          : '2px solid rgba(255,255,255,0.4)',
-        cursor: owned ? 'pointer' : 'default',
-      }}>
-      {owned ? (
-        <>
-          <img src={squeeze.imagePath} alt={squeeze.name}
-               style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-          {count >= 2 && (
-            <span className="absolute bottom-0.5 right-0.5 text-xs font-black px-1.5 rounded-full"
-                  style={{ background: '#0891b2', color: 'white' }}>
-              ×{count}
-            </span>
-          )}
-        </>
-      ) : (
-        <span className="absolute inset-0 flex items-center justify-center text-2xl font-black"
-              style={{ color: 'rgba(255,255,255,0.5)' }}>?</span>
-      )}
+  const owned = count > 0;
+  return owned ? (
+    <button type="button" className="squeeze-shelf-cell" onClick={event => onOpen(squeeze, event.currentTarget)}>
+      <img src={squeeze.imagePath} alt="" loading="lazy" />
+      <span className="squeeze-shelf-name">{squeeze.name}</span>
+      {count > 1 && <span className="collection-count">×{count}</span>}
     </button>
+  ) : (
+    <div className="squeeze-shelf-cell squeeze-shelf-hidden" role="img" aria-label="ひみつのスクイーズ">
+      <span aria-hidden="true">✧</span>
+    </div>
   );
 }
 
-// ===== メイン =====
 export default function SqueezeShelfScreen({ state, onBack, onGacha }) {
   const [playTarget, setPlayTarget] = useState(null);
+  const lastTrigger = useRef(null);
   const counts = state.squeezeCounts ?? {};
   const ownedCount = state.squeezeCollection.length;
+  const favorites = SQUEEZES.filter(toy => counts[toy.id] > 0).slice(0, 3);
+  const preview = favorites.length ? favorites : NORMAL_SQUEEZES.slice(0, 3);
+
+  function openPlay(squeeze, trigger) {
+    lastTrigger.current = trigger;
+    setPlayTarget(squeeze);
+  }
+
+  function closePlay() {
+    setPlayTarget(null);
+    lastTrigger.current?.focus();
+  }
 
   return (
-    <div className="min-h-screen flex flex-col"
-         style={{ background: 'linear-gradient(180deg,#155e75 0%,#0e7490 50%,#155e75 100%)' }}>
-
-      {/* ヘッダー */}
-      <div className="flex items-center gap-3 w-full p-4 sticky top-0 z-20"
-           style={{ background: 'rgba(21,94,117,0.95)', backdropFilter: 'blur(4px)' }}>
-        <button onClick={onBack} aria-label="もどる" className="text-2xl text-white">←</button>
-        <h2 className="text-xl font-black" style={{ color: '#a5f3fc' }}>🗃️ スクイーズだな</h2>
-        <span className="ml-auto font-black text-white">{ownedCount} / {SQUEEZES.length} こ</span>
-      </div>
-
-      <div className="flex-1 px-4 pb-8 w-full max-w-md mx-auto">
-
-        {/* レア棚 */}
-        <div className="rounded-2xl p-3 mb-4"
-             style={{
-               background: 'linear-gradient(180deg,rgba(251,191,36,0.25),rgba(180,83,9,0.35))',
-               border: '2px solid gold',
-             }}>
-          <p className="font-black mb-2 text-sm" style={{ color: '#fde68a' }}>⭐ レアだな</p>
-          <div className="grid grid-cols-4 gap-2">
-            {RARE_SQUEEZES.map(s => (
-              <ShelfCell key={s.id} squeeze={s} count={counts[s.id] ?? 0} onOpen={setPlayTarget}/>
-            ))}
+    <main className="collection-page">
+      <CollectionHeader title="スクイーズだな" onBack={onBack} />
+      <div className="collection-body">
+        <div className="collection-progress squeeze-shelf-progress">
+          <div>
+            <p>集めたスクイーズ</p>
+            <strong>{ownedCount}<span> / {SQUEEZES.length} 種類</span></strong>
+            <progress aria-label="スクイーズの収集状況" value={ownedCount} max={SQUEEZES.length} />
           </div>
-          <div style={{ height: 8, background: 'rgba(180,83,9,0.7)', borderRadius: 4, marginTop: 8 }}/>
+          <div className="collection-featured squeeze-featured" aria-hidden="true">
+            {preview.map(toy => <img key={toy.id} src={toy.imagePath} alt="" />)}
+          </div>
         </div>
-
-        {/* ノーマル棚(4列×3行ごとに棚板) */}
-        <div className="rounded-2xl p-3"
-             style={{
-               background: 'linear-gradient(180deg,rgba(120,53,15,0.35),rgba(69,26,3,0.45))',
-               border: '2px solid rgba(217,119,6,0.6)',
-             }}>
-          <p className="font-black mb-2 text-sm" style={{ color: '#fcd34d' }}>🧸 スクイーズだな</p>
-          {Array.from({ length: Math.ceil(NORMAL_SQUEEZES.length / 12) }, (_, shelf) => (
-            <div key={shelf}>
-              <div className="grid grid-cols-4 gap-2">
-                {NORMAL_SQUEEZES.slice(shelf * 12, shelf * 12 + 12).map(s => (
-                  <ShelfCell key={s.id} squeeze={s} count={counts[s.id] ?? 0} onOpen={setPlayTarget}/>
-                ))}
-              </div>
-              <div style={{ height: 8, background: 'rgba(120,53,15,0.8)', borderRadius: 4, margin: '8px 0' }}/>
+        {[['レア', RARE_SQUEEZES], ['ノーマル', NORMAL_SQUEEZES]].map(([label, toys]) => (
+          <section key={label} className="squeeze-shelf" data-rare={label === 'レア'}>
+            <div className="collection-section-heading">
+              <h2>{label}</h2><span>{toys.filter(toy => counts[toy.id] > 0).length} / {toys.length} 種類</span>
             </div>
-          ))}
-        </div>
-
-        {/* ガチャ導線 */}
-        <button onClick={onGacha}
-                className="w-full mt-4 py-4 rounded-2xl text-white font-black text-lg active:scale-95 transition-transform"
-                style={{ background: 'linear-gradient(135deg,#22d3ee,#0891b2)', boxShadow: '0 4px 20px rgba(34,211,238,0.4)' }}>
-          🧸 ガチャであつめよう!
-        </button>
+            <div className="squeeze-shelf-grid">
+              {toys.map(toy => <ShelfCell key={toy.id} squeeze={toy} count={counts[toy.id] ?? 0} onOpen={openPlay} />)}
+            </div>
+          </section>
+        ))}
+        <button type="button" className="collection-primary squeeze-shelf-cta" onClick={onGacha}>スクイーズガチャへ <span aria-hidden="true">→</span></button>
       </div>
-
       {playTarget && (
-        <SqueezePlayModal
-          squeeze={playTarget}
-          count={counts[playTarget.id] ?? 0}
-          onClose={() => setPlayTarget(null)}
-        />
+        <SqueezePlayModal squeeze={playTarget} count={counts[playTarget.id] ?? 0} onClose={closePlay} />
       )}
-    </div>
+    </main>
   );
 }

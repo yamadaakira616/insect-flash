@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useGameState } from './hooks/useGameState.js';
 import { useWorksheetSession } from './hooks/useWorksheetSession.js';
 import GrowthScreen from './screens/GrowthScreen.jsx';
@@ -32,15 +32,22 @@ const SCREEN = {
 
 export default function App() {
   const [screen, setScreen] = useState(SCREEN.HOME);
+  const [homeSection, setHomeSection] = useState('practice');
   const [selectedLevel, setSelectedLevel] = useState(null);
   const [gameMode, setGameMode] = useState('practice');
   const [worksheetEntry, setWorksheetEntry] = useState('menu');
   const worksheet = useWorksheetSession();
   const { state, today, storageError, claimLoginBonus, completeSession, completeAbacusStudy, updateRoom, pullGacha, pullSqueezeGacha, exchangeStickers, updateBookPage } = useGameState(worksheet.history);
 
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [screen]);
+
   if (screen === SCREEN.HOME) return (
     <HomeScreen
       state={state}
+      section={homeSection}
+      onSectionChange={setHomeSection}
       today={today}
       storageError={storageError}
       onClaimLogin={claimLoginBonus}

@@ -1,0 +1,36 @@
+.growth-page {
+  color: #251832;
+  background: radial-gradient(ellipse at 50% 0, #f3e5f0, transparent 34rem), #fbf7f1;
+}
+.growth-page .learning-header, .growth-page .growth-body { max-width: 64rem; }
+.growth-page .learning-header { padding-block: clamp(.85rem,2.5vw,1.45rem); color: #39244d; }
+.growth-page .learning-header h1 { margin: 0; }
+.growth-page .round-back { border-color: #ddd0e0; color: #39244d; border-radius: .85rem; }
+.growth-page .growth-intro {
+  background: radial-gradient(ellipse at 85% 100%, #694c71, transparent 62%), #39244d;
+  border-radius: 1.45rem; color: #fff8ef; padding: .9rem clamp(1rem,3vw,2rem); margin-bottom: .8rem;
+  min-height: 8rem; box-shadow: 0 .6rem 1.3rem #39244d23;
+}
+.growth-page .growth-intro h2 { margin: 0 0 .42rem; font-size: clamp(1.4rem,4.5vw,2.05rem); line-height: 1.35; color: #fff8ed; }
+.growth-page .growth-intro p { color: #eadcf0; font-size: .86rem; line-height: 1.6; }
+.growth-page .growth-intro img { width: clamp(5rem,19vw,9.2rem); height: clamp(5rem,19vw,9.2rem); filter: drop-shadow(0 .43rem .4rem #21132f90); }
+.growth-page .growth-stats { gap: .55rem; }
+.growth-page .growth-stats > div { border-color: #e8dce7; background: #fffcf9; padding: .8rem .35rem; }
+.growth-page .growth-stats strong, .growth-page .growth-stats h3 { color: #39244d; }
+.growth-page .growth-stats p, .growth-page .calendar-legend, .growth-page .login-footnote { color: #65556b; font-size: .75rem; }
+.growth-page .growth-stats h3 { font-size: .8rem; }
+.growth-page .notebook-section { background: #fffdfb; border-color: #e8dce7; box-shadow: 0 .25rem .85rem #39244d08; }
+.growth-page .section-title h2 { margin-top: 0; }
+.growth-page .login-section { border-color: #ebdebf; }
+.growth-page .login-claim { background: #39244d; box-shadow: 0 3px 0 #241632; }
+.growth-page .login-claim:disabled { background: #efe8ee; box-shadow: none; color: #615268; }
+.growth-page .growth-calendar { gap: .38rem; }
+.growth-page .calendar-nav button, .growth-page .growth-calendar button { border-color: #e6dbe6; }
+.growth-page .growth-calendar button.day-played { background: #f1e2f4; border-color: #d5b9de; color: #713c83; }
+.growth-page .day-detail, .growth-page .abacus-growth-stats > div { background: #f6edf8; }
+.growth-page .record-scope, .growth-page .growth-empty, .growth-page .record-backup p { color: #665970; }
+.growth-page .notebook-section .section-title > span { font-size: 1.15rem; }
+@media (max-width: 480px) {
+  .growth-page .growth-calendar { gap: .22rem; }
+  .growth-page .growth-stats strong { font-size: 1.65rem; }
+}

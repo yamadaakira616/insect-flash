@@ -12,6 +12,7 @@ import {
 } from '../utils/abacusStudy.js';
 import { createAbacusAudio } from '../utils/abacusAudio.js';
 import '../abacus-study.css';
+import '../learning-ui.css';
 
 function NumberPad({ onKey }) {
   return (
@@ -320,12 +321,11 @@ export default function AbacusStudyScreen({ onExit, onComplete, existingRecords 
         : `1 ＋ 2 ＋ … ＋ ${result?.reached} ＝ ${result?.expected}`;
 
   return (
-    <div className="ab-screen bg-app">
+    <main className="ab-screen">
       <div className="ab-shell">
         <header className="ab-header">
           <button type="button" className="ab-back" onClick={() => requestCancel('home')} aria-label="ホームへ戻る">←</button>
-          <div className="ab-heading"><span>まいにち、ひとつずつ</span><strong>そろばんのおけいこ</strong></div>
-          <span className="ab-header-star" aria-hidden="true">✦</span>
+          <div className="ab-heading"><strong>そろばんのおけいこ</strong></div>
         </header>
 
         {storageError && <p className="ab-warning" role="alert">記録を端末に保存できませんでした。空き容量やブラウザー設定を確認してください。</p>}
@@ -334,7 +334,6 @@ export default function AbacusStudyScreen({ onExit, onComplete, existingRecords 
           <>
             <section className="ab-hero">
               <div>
-                <p className="ab-eyebrow">そろばんのじかん</p>
                 <h1>1から100まで、<br />じゅんばんに足そう！</h1>
                 <p>じぶんのペースで練習して、お部屋のたからものもふやそう。</p>
               </div>
@@ -482,6 +481,6 @@ export default function AbacusStudyScreen({ onExit, onComplete, existingRecords 
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }

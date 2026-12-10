@@ -1,0 +1,451 @@
+/* Shared visual language for choosing, playing and reviewing a lesson. */
+:is(.learning-page, .game-page, .ab-screen, .worksheet-shell) {
+  --lesson-paper: #fbf7f1;
+  --lesson-ink: #251832;
+  --lesson-plum: #39244d;
+  --lesson-violet: #5a3b74;
+  --lesson-muted: #68566f;
+  --lesson-line: #e6dde8;
+  --lesson-tint: #efe5f6;
+  --lesson-gold: #d4a875;
+  --lesson-surface: #fffdfa;
+  --lesson-radius: 22px;
+  --lesson-shadow: 0 4px 12px #25183209;
+  --lesson-hero-bg: radial-gradient(ellipse at right, #6b4a80, transparent 63%), linear-gradient(124deg, #251832 20%, #39244d);
+  background: var(--lesson-paper);
+  color: var(--lesson-ink);
+}
+:is(.learning-page, .game-page, .ab-screen, .worksheet-shell) :is(button, input, select, summary, a):focus-visible {
+  outline: 3px solid #775096;
+  outline-offset: 3px;
+}
+.learning-header, .ab-header, .worksheet-top {
+  min-height: 70px;
+  padding-block: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--lesson-line);
+}
+.learning-header { max-width: 738px; padding-inline: 0; margin-inline: auto; }
+.learning-page > .learning-header,
+.game-page > .learning-header { width: calc(100% - 32px); }
+.learning-header h1,
+.ab-heading strong,
+.worksheet-top h1,
+.worksheet-top > span:not(.worksheet-timer) {
+  margin: 0;
+  color: var(--lesson-ink);
+  font-size: clamp(17px, 4.7vw, 23px);
+  font-weight: 900;
+  line-height: 1.4;
+}
+.learning-header small {
+  color: var(--lesson-muted);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+:is(.learning-header, .ab-header) :is(.round-back, .sound-toggle, .ab-back),
+.worksheet-top button {
+  min-height: 44px;
+  border: 1px solid var(--lesson-line);
+  border-radius: 14px;
+  background: var(--lesson-surface);
+  color: var(--lesson-plum);
+  box-shadow: var(--lesson-shadow);
+}
+:is(.round-back, .ab-back) { font-size: 1.25rem; }
+:is(.learning-page, .game-page, .ab-screen) :is(.room-start, .ab-primary),
+.worksheet-shell button.worksheet-primary {
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: var(--lesson-plum);
+  color: #fff;
+  box-shadow: 0 3px 0 #251832;
+  touch-action: manipulation;
+}
+:is(.game-page, .ab-screen) :is(.secondary-button, .ab-secondary) {
+  border: 1px solid var(--lesson-line);
+  border-radius: 13px;
+  background: var(--lesson-surface);
+  color: var(--lesson-plum);
+}
+.learning-body { max-width: 738px; }
+:is(.learning-page, .game-page) .mode-tabs {
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--lesson-line);
+  border-radius: 14px;
+  background: #ebe3ed;
+}
+:is(.learning-page, .game-page) .mode-tabs button {
+  border-radius: 10px;
+  color: var(--lesson-muted);
+  font-size: .86rem;
+}
+:is(.learning-page, .game-page) .mode-tabs button:is([aria-selected="true"], [aria-pressed="true"]) {
+  background: var(--lesson-surface);
+  color: var(--lesson-plum);
+  box-shadow: var(--lesson-shadow);
+}
+.lesson-hero,
+.ab-screen .ab-hero,
+.worksheet-shell .worksheet-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: clamp(.75rem, 3vw, 1.75rem);
+  min-height: 145px;
+  padding: clamp(18px, 5vw, 38px);
+  border: 1px solid #614773;
+  border-radius: var(--lesson-radius);
+  background: var(--lesson-hero-bg);
+  color: #fffdfa;
+  box-shadow: 0 7px 14px #2518321a;
+}
+.lesson-hero::before,
+.ab-screen .ab-hero::before,
+.worksheet-shell .worksheet-intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  right: 0;
+  width: clamp(160px, 29vw, 245px);
+  aspect-ratio: 1;
+  transform: translate(3%, -50%);
+  border: 1px solid #d4a87559;
+  border-radius: 50%;
+  box-shadow: 0 0 0 14px #d4a8751f, 0 0 0 29px #d4a8750f;
+}
+.lesson-hero h2,
+.ab-screen .ab-hero h1,
+.worksheet-shell .worksheet-intro h1 {
+  margin: 0 0 .45rem;
+  color: #fffdfa;
+  font-size: clamp(1.25rem, 5vw, 2.1rem);
+  font-weight: 900;
+  line-height: 1.45;
+}
+.lesson-hero p,
+.ab-screen .ab-hero p:last-child,
+.worksheet-shell .worksheet-intro p {
+  max-width: 31ch;
+  margin: 0;
+  color: #f1e5f4;
+  font-size: clamp(.79rem, 2.8vw, .93rem);
+  font-weight: 700;
+  line-height: 1.6;
+}
+.lesson-hero img,
+.ab-screen .ab-hero img,
+.worksheet-shell .worksheet-intro img {
+  display: block;
+  width: clamp(68px, 22vw, 150px);
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 9px #1f102cf0);
+}
+.ab-screen .ab-hero > div { max-width: none; }
+.learning-page .lesson-hero .room-start {
+  width: auto;
+  margin-top: 14px;
+  padding: 9px 14px;
+  border-color: #efe1d4;
+  background: #fff9ee;
+  color: var(--lesson-plum);
+  box-shadow: 0 3px 0 #ba956c;
+  font-size: .86rem;
+}
+.lesson-help {
+  margin: 15px 2px 0;
+  color: var(--lesson-muted);
+  font-size: .79rem;
+  line-height: 1.7;
+}
+.learning-page .world-section {
+  --world-tint: #f6e8ed;
+  --world-accent: #9b4d6d;
+  margin-top: 20px;
+  padding: 10px;
+  border: 1px solid var(--lesson-line);
+  border-radius: var(--lesson-radius);
+  background: var(--lesson-surface);
+  box-shadow: var(--lesson-shadow);
+}
+.learning-page .world-section[data-tone="mint"] { --world-tint: #e7f2ec; --world-accent: #326c59; }
+.learning-page .world-section[data-tone="lilac"] { --world-tint: #eee6f8; --world-accent: #624787; }
+.world-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) minmax(44px, 26%);
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem .7rem;
+  border-radius: 14px;
+  background: var(--world-tint);
+}
+.world-heading img { object-fit: contain; }
+.world-heading h2 { font-size: 1rem; font-weight: 900; line-height: 1.3; }
+.world-heading span { color: var(--world-accent); font-size: .75rem; font-weight: 800; }
+.world-heading progress {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff9;
+  color: var(--world-accent);
+}
+.world-heading progress::-webkit-progress-bar { border-radius: 99px; background: #fff9; }
+.world-heading progress::-webkit-progress-value { border-radius: 99px; background: var(--world-accent); }
+.world-heading progress::-moz-progress-bar { border-radius: 99px; background: var(--world-accent); }
+.learning-page .level-grid {
+  grid-template-columns: repeat(auto-fill,minmax(72px,1fr));
+  gap: 7px;
+  margin-top: 8px;
+}
+.learning-page .level-tile {
+  position: relative;
+  min-height: 98px;
+  gap: 2px;
+  padding: 8px 1px;
+  border-color: var(--lesson-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--lesson-ink);
+}
+.learning-page .level-tile strong { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.learning-page .level-tile :is(span,small) { font-size: .67rem; }
+.learning-page .level-tile:disabled {
+  border-color: #ece6ed;
+  background: #faf7fb;
+  color: #74667a;
+}
+.learning-page .level-tile.exam-milestone { border-color: #d6b78b; }
+.learning-page .level-tile[data-current="true"] {
+  border-color: var(--lesson-violet);
+  background: #f4eaf8;
+  box-shadow: inset 0 0 0 1px var(--lesson-violet);
+}
+.learning-page .tile-stars { color: #946426; }
+.learning-page .exam-grid { margin-block: 14px; }
+.learning-page .exam-card {
+  min-height: 99px;
+  border-color: var(--lesson-line);
+  border-radius: 16px;
+  background: var(--lesson-surface);
+  box-shadow: var(--lesson-shadow);
+}
+.learning-page .exam-medal { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: #f7eddc; }
+.learning-page .exam-card small { font-size: .71rem; color: var(--lesson-muted); }
+.learning-page .exam-card div > strong { color: var(--lesson-violet); font-size: .81rem; }
+.learning-page .exam-sources { border-color: var(--lesson-line); background: var(--lesson-surface); color: var(--lesson-muted); }
+.learning-page .exam-sources summary { color: var(--lesson-ink); padding-block: 8px; }
+
+.game-page { padding-bottom: 2rem; }
+.game-page .game-content { max-width: 540px; padding-inline: 16px; }
+.game-page .game-spec {
+  margin-bottom: 13px;
+  border-color: var(--lesson-line);
+  background: var(--lesson-surface);
+  color: var(--lesson-muted);
+  font-weight: 750;
+}
+.game-page :is(.game-ready, .feedback-stage, .result-stage) {
+  gap: 12px;
+  padding: clamp(17px, 6vw, 28px);
+  border: 1px solid var(--lesson-line);
+  border-radius: var(--lesson-radius);
+  background: var(--lesson-surface);
+  box-shadow: var(--lesson-shadow);
+}
+.game-page :is(.game-ready, .feedback-stage, .result-stage) h2 { font-size: clamp(1.2rem, 5vw, 1.55rem); line-height: 1.5; }
+.game-buddy-portrait {
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  border: 1px solid #e5d3eb;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, #fff 10%, #e6d5ef 80%);
+}
+.game-buddy-portrait .game-buddy { width: 109px; height: 109px; margin: 0; }
+.game-page .lesson-note {
+  padding: 13px 15px;
+  border-color: var(--lesson-line);
+  border-radius: 14px;
+  background: #f9f3fc;
+  color: var(--lesson-muted);
+  text-align: left;
+}
+.game-page .lesson-note p:last-of-type { margin-bottom: 0; }
+.game-page .question-progress { margin-block: 14px; color: var(--lesson-muted); font-weight: 800; }
+.game-page :is(.question-progress, .answer-time) progress {
+  appearance: none;
+  height: 8px;
+  border: 0;
+  border-radius: 99px;
+  background: #e9ddea;
+  color: var(--lesson-violet);
+}
+.game-page progress::-webkit-progress-bar { border-radius: 99px; background: #e9ddea; }
+.game-page progress::-webkit-progress-value { border-radius: 99px; background: var(--lesson-violet); }
+.game-page progress::-moz-progress-bar { border-radius: 99px; background: var(--lesson-violet); }
+.game-page .flash-stage {
+  gap: 8px;
+  min-height: clamp(260px, 56dvh, 425px);
+  border: 1px solid #624773;
+  border-radius: 24px;
+  background: #251832;
+  box-shadow: 0 6px 18px #25183220;
+}
+.game-page .flash-number,
+.game-page .countdown-number {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff9ee;
+  font: 850 clamp(5.6rem, 22vw, 8.75rem)/1.16 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.game-page .flash-stage p { color: #e9d9ee; font-weight: 800; }
+.game-page .answer-stage h2 { margin-block: .65rem 1rem; font-size: clamp(1.3rem, 5vw, 1.65rem); }
+.game-page .answer-time { color: var(--lesson-muted); font-weight: 800; }
+.game-page .answer-form input {
+  border-color: #c7b3d4;
+  border-radius: 13px;
+  background: var(--lesson-surface);
+  font-variant-numeric: tabular-nums;
+}
+.game-page :is(.number-pad,.answer-choices) button {
+  border-color: var(--lesson-line);
+  border-radius: 12px;
+  background: var(--lesson-surface);
+  color: var(--lesson-plum);
+  box-shadow: 0 3px 0 #e4d6e8;
+}
+.game-page .number-pad button:active,
+.game-page .answer-choices button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.game-page .result-score {
+  color: var(--lesson-plum);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.game-page .result-score small,
+.game-page .text-button { color: var(--lesson-muted); }
+.game-page .result-reward { background: #fff8ee; border-color: #e7d4b8; }
+.game-page .review-equation { background: var(--lesson-tint); }
+.game-page .review-list article { border-color: var(--lesson-line); }
+
+.ab-screen, main.worksheet-shell { padding-top: 0; }
+.ab-screen .ab-card, .ab-screen .ab-sound-card, .worksheet-shell .worksheet-panel:not(.worksheet-intro) {
+  border-color: var(--lesson-line);
+  border-radius: var(--lesson-radius);
+  background: var(--lesson-surface);
+  box-shadow: var(--lesson-shadow);
+}
+.ab-screen .ab-back { width: 44px; }
+.ab-screen :is(.ab-card h1, .ab-card h2, .ab-label, .ab-mode strong, .ab-dialog h2) { color: var(--lesson-plum); }
+.ab-screen :is(.ab-eyebrow, .ab-help, .ab-tiny, .ab-mode small, .ab-result-note, .ab-recent small, .ab-sound-card summary, .ab-timer-tip) {
+  color: var(--lesson-muted);
+}
+.ab-screen .ab-mode {
+  min-height: 115px;
+  border: 1px solid var(--lesson-line);
+  border-radius: 14px;
+  background: var(--lesson-surface);
+}
+.ab-screen .ab-mode.selected {
+  border-color: var(--lesson-violet);
+  background: var(--lesson-tint);
+  box-shadow: inset 0 0 0 1px var(--lesson-violet);
+}
+.ab-screen .ab-example { background: #f8eece; }
+.ab-screen .ab-example strong { color: #774f2e; }
+.ab-screen .ab-example b { color: var(--lesson-plum); }
+.ab-screen :is(.ab-progress-label strong, .ab-question-label, .ab-count-number, .ab-timer-ring strong, .ab-result-stats strong, .ab-text-button) { color: var(--lesson-violet); }
+.ab-screen .ab-progress { background: var(--lesson-tint); }
+.ab-screen .ab-progress span { background: #885b9e; }
+.ab-screen .ab-expression { gap: clamp(3px, 2vw, 10px); }
+.ab-screen .ab-expression :is(span, b) {
+  min-width: 0;
+  padding-inline: .42em;
+  background: #f3e8f7;
+  color: var(--lesson-plum);
+  font-variant-numeric: tabular-nums;
+}
+.ab-screen .ab-expression i { color: var(--lesson-violet); }
+.ab-screen .ab-expression b { background: var(--lesson-plum); color: #fff; }
+.ab-screen .ab-input { border-color: #cdb8d8; color: var(--lesson-ink); }
+.ab-screen .ab-input:focus { border-color: var(--lesson-violet); box-shadow: 0 0 0 3px #dbc5e675; }
+.ab-screen .ab-input[aria-invalid="true"] { border-color: #ad3855; }
+.ab-screen .ab-key { border-color: var(--lesson-line); color: var(--lesson-plum); box-shadow: 0 2px 0 var(--lesson-line); }
+.ab-screen .ab-key-action, .ab-screen .ab-result-stats > div { background: var(--lesson-tint); }
+.ab-screen .ab-count-number { border-color: var(--lesson-tint); background: #fbf5fe; box-shadow: var(--lesson-shadow); }
+.ab-screen .ab-timer-ring {
+  width: min(100%, 235px);
+  height: auto;
+  aspect-ratio: 1;
+  background: conic-gradient(#8659a3 var(--ab-time), var(--lesson-tint) var(--ab-time));
+  box-shadow: var(--lesson-shadow);
+}
+.ab-screen .ab-timer-ring > span { width: 84%; height: 84%; background: #fbf5fe; }
+.ab-screen .ab-dialog { border-color: var(--lesson-line); background: var(--lesson-surface); }
+.ab-screen .ab-sound-options button { border-color: var(--lesson-line); color: var(--lesson-plum); }
+.ab-screen .ab-sound-options button[aria-pressed="true"] { border-color: var(--lesson-violet); background: var(--lesson-tint); }
+
+main.worksheet-shell {
+  --worksheet-ink: var(--lesson-ink);
+  --worksheet-muted: var(--lesson-muted);
+  --worksheet-accent: var(--lesson-violet);
+  --worksheet-outline: var(--lesson-line);
+  --worksheet-focus: var(--lesson-violet);
+  --worksheet-tint: var(--lesson-tint);
+  --worksheet-surface: var(--lesson-surface);
+  background: var(--lesson-paper);
+  color: var(--lesson-ink);
+}
+.worksheet-top[data-in-menu="true"] > span:not(.worksheet-timer) { visibility: hidden; }
+.worksheet-top .worksheet-button { flex: none; }
+main.worksheet-shell button.worksheet-primary {
+  background: var(--lesson-plum);
+  box-shadow: 0 3px 0 #251832;
+}
+.worksheet-shell .worksheet-mode[aria-pressed="true"],
+.worksheet-shell .worksheet-filters [aria-pressed="true"] {
+  border-color: var(--lesson-violet);
+  background: var(--lesson-tint);
+  color: var(--lesson-plum);
+}
+.worksheet-shell .worksheet-mode[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--lesson-violet); }
+.worksheet-mode strong { font-weight: 900; }
+.worksheet-shell .worksheet-play progress::-webkit-progress-value { background: var(--lesson-violet); }
+.worksheet-shell .worksheet-answer { border-color: #cab3d8; background: #faf3fd; color: var(--lesson-plum); }
+.worksheet-shell .worksheet-score .worksheet-points,
+.worksheet-shell .worksheet-history-item > strong { color: var(--lesson-violet); }
+.worksheet-shell .worksheet-notice { border-color: #e5d2b5; background: #fff8e9; }
+@media (max-width: 390px) {
+  .lesson-hero,
+  .ab-screen .ab-hero,
+  .worksheet-shell .worksheet-intro { padding: 15px; min-height: 133px; }
+  .learning-page .level-grid { grid-template-columns: repeat(auto-fill,minmax(61px,1fr)); }
+  .worksheet-top { column-gap: 6px; }
+}
+@media (hover: hover) {
+  .learning-page :is(.level-tile, .exam-card):not(:disabled):hover { border-color: var(--lesson-violet); background: #fcf6ff; }
+  :is(.learning-page, .game-page, .ab-screen) :is(.room-start, .ab-primary):not(:disabled):hover { filter: brightness(1.13); }
+  main.worksheet-shell button.worksheet-primary:hover:not(:disabled) {
+    border-color: var(--lesson-violet);
+    background: var(--lesson-plum);
+  }
+}

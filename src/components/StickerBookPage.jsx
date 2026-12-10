@@ -4,16 +4,16 @@ import { STICKERS } from '../data/stickers.js';
 const MAX_PER_PAGE = 40;
 
 const PAGE_COLORS = [
-  { border: '#f9a8d4', bg: '#fdf2f8', dot: '#fce7f3' }, // ピンク
-  { border: '#86efac', bg: '#f0fdf4', dot: '#dcfce7' }, // グリーン
-  { border: '#93c5fd', bg: '#eff6ff', dot: '#dbeafe' }, // ブルー
-  { border: '#fcd34d', bg: '#fefce8', dot: '#fef9c3' }, // イエロー
-  { border: '#c4b5fd', bg: '#f5f3ff', dot: '#ede9fe' }, // パープル
-  { border: '#fdba74', bg: '#fff7ed', dot: '#ffedd5' }, // オレンジ
-  { border: '#fca5a5', bg: '#fff5f5', dot: '#fee2e2' }, // レッド
-  { border: '#6ee7b7', bg: '#ecfdf5', dot: '#d1fae5' }, // ミント
-  { border: '#7dd3fc', bg: '#f0f9ff', dot: '#e0f2fe' }, // スカイ
-  { border: '#d8b4fe', bg: '#faf5ff', dot: '#f3e8ff' }, // ラベンダー
+  { name: 'ピンク', border: '#e1afcc', bg: '#fff6fb', dot: '#eed8e5' },
+  { name: 'グリーン', border: '#b5d9ba', bg: '#f5fbf5', dot: '#deeddb' },
+  { name: 'ブルー', border: '#aecae8', bg: '#f5faff', dot: '#dbe8f6' },
+  { name: 'イエロー', border: '#e7cd88', bg: '#fffbef', dot: '#f4e7bd' },
+  { name: 'パープル', border: '#c6b0de', bg: '#faf7ff', dot: '#e8dff1' },
+  { name: 'オレンジ', border: '#edc2a0', bg: '#fff8f1', dot: '#f4e1d1' },
+  { name: 'レッド', border: '#e1a3af', bg: '#fff6f7', dot: '#f1d9de' },
+  { name: 'ミント', border: '#aad5c7', bg: '#f2fcf9', dot: '#d9eee7' },
+  { name: 'スカイ', border: '#a7d4e9', bg: '#f3fbff', dot: '#d8ecf5' },
+  { name: 'ラベンダー', border: '#cfb4df', bg: '#fcf7ff', dot: '#ebdff1' },
 ];
 
 const DECOS = [
@@ -279,7 +279,7 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
   const pickedDeco = pickedDecoId ? decoMap[pickedDecoId] : null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 6 }}>
+    <div className="sticker-book-layout">
 
       {/* カラーピッカー */}
       {showColorPicker && (
@@ -292,7 +292,7 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
           <div style={{ fontSize: '0.7rem', fontWeight: 800, color: '#6b7280', marginBottom: 6 }}>ページのいろ</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {PAGE_COLORS.map((c, i) => (
-              <button key={i} onClick={() => { onUpdateColor(i); setShowColorPicker(false); }} style={{
+              <button key={i} type="button" aria-label={c.name} aria-pressed={(colorIndex ?? 0) === i} onClick={() => { onUpdateColor(i); setShowColorPicker(false); }} style={{
                 width: 34, height: 34, borderRadius: '50%',
                 background: c.border,
                 border: (colorIndex ?? 0) === i ? '3px solid #374151' : '3px solid rgba(0,0,0,0.08)',
@@ -317,14 +317,14 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
           boxShadow: 'var(--shadow-sm)', flexShrink: 0,
         }}>
           <span style={{ fontSize: '0.7rem', color: 'var(--pink-400)', fontWeight: 800, flexShrink: 0 }}>サイズ</span>
-          <input type="range" min={0.3} max={3.0} step={0.05}
+          <input type="range" aria-label="えらんだシールのサイズ" min={0.3} max={3.0} step={0.05}
             value={selectedItem.scale ?? 1.0}
             onChange={e => handleScaleChange(parseFloat(e.target.value))}
             style={{ flex: 1, minWidth: 50, accentColor: 'var(--pink-500)', cursor: 'pointer' }} />
-          <button onClick={() => handleRotate(-15)} style={btnStyle}>↺</button>
-          <button onClick={() => handleRotate(15)} style={btnStyle}>↻</button>
-          <button onClick={handleDeleteSelected} style={{ ...btnStyle, background: '#fce7f3', color: '#9d174d' }}>🗑️</button>
-          <button onClick={() => setSelected(null)} style={{ ...btnStyle, background: '#f3f4f6', color: '#9ca3af' }}>✕</button>
+          <button aria-label="左に回す" onClick={() => handleRotate(-15)} style={btnStyle}>↺</button>
+          <button aria-label="右に回す" onClick={() => handleRotate(15)} style={btnStyle}>↻</button>
+          <button aria-label="けす" onClick={handleDeleteSelected} style={{ ...btnStyle, background: '#fce7f3', color: '#9d174d' }}>🗑️</button>
+          <button aria-label="選択をやめる" onClick={() => setSelected(null)} style={{ ...btnStyle, background: '#f3f4f6', color: '#9ca3af' }}>✕</button>
         </div>
       )}
 
@@ -343,7 +343,7 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
           <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#92400e', flex: 1 }}>
             「{pickedSticker?.name ?? pickedDeco?.emoji}」をタップしてはろう！
           </span>
-          <button onClick={() => { setPickedStickerId(null); setPickedDecoId(null); }}
+          <button aria-label="はるのをやめる" onClick={() => { setPickedStickerId(null); setPickedDecoId(null); }}
             style={{ ...btnStyle, background: 'transparent', color: '#b45309' }}>✕</button>
         </div>
       )}
@@ -362,23 +362,22 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
             fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
           }}>📐 ならべる</button>
           <span style={{ fontSize: '0.68rem', color: '#7c3aed', fontWeight: 700, flexShrink: 0 }}>サイズ</span>
-          <input type="range" min={0.3} max={3.0} step={0.05} defaultValue={1.0}
+          <input type="range" aria-label="ページのシールのサイズ" min={0.3} max={3.0} step={0.05} defaultValue={1.0}
             onChange={e => handleBulkScale(parseFloat(e.target.value))}
             style={{ flex: 1, minWidth: 50, accentColor: '#7c3aed', cursor: 'pointer' }} />
         </div>
       )}
 
       {/* シール帳ページ */}
-      <div style={{
-        flex: 1, minHeight: 0,
-        background: pageColor.border, borderRadius: 20, padding: 10,
-        boxShadow: '0 4px 20px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.6)',
+      <div className="sticker-book-board" style={{
+        background: pageColor.border, borderRadius: 16, padding: 7,
+        boxShadow: '0 4px 16px #39244d1c, inset 0 1px 0 #fff9',
         position: 'relative',
       }}>
         {/* 🎨 カラーボタン */}
-        <button onClick={() => setShowColorPicker(v => !v)} style={{
+        <button type="button" className="sticker-book-palette-btn" aria-label="ページの色をえらぶ" aria-expanded={showColorPicker} onClick={() => setShowColorPicker(v => !v)} style={{
           position: 'absolute', top: 14, right: 14,
-          width: 32, height: 32, borderRadius: '50%',
+          width: 40, height: 40, borderRadius: '50%',
           background: 'white', border: '2px solid ' + pageColor.border,
           fontSize: 16, cursor: 'pointer', zIndex: 3,
           boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
@@ -395,14 +394,14 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
         }}>{pageIndex + 1}</div>
 
         {/* キャンバス */}
-        <div ref={pageRef} style={{
-          height: '100%', position: 'relative',
+        <div ref={pageRef} className="sticker-book-board-inner" style={{
+          position: 'relative',
           background: pageColor.bg,
           backgroundImage: `radial-gradient(circle, ${pageColor.dot} 1.2px, transparent 1.2px)`,
           backgroundSize: '22px 22px', borderRadius: 13, overflow: 'hidden',
           touchAction: 'none', userSelect: 'none',
           cursor: (pickedStickerId || pickedDecoId) ? 'crosshair' : 'default',
-          boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.06)',
+          boxShadow: 'inset 0 1px 4px #39244d12',
         }}
           onClick={handleCanvasTap}
           onTouchStart={handleCanvasTouchStart}
@@ -501,16 +500,16 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
       {/* トレイ（シール / かざりタブ） */}
       <div style={{
         background: 'white', borderRadius: 14,
-        border: `2px solid ${pageColor.border}`, flexShrink: 0,
+        border: '1px solid #e5dbe9', flexShrink: 0,
       }}>
         {/* タブ */}
-        <div style={{ display: 'flex', borderBottom: `1px solid ${pageColor.border}` }}>
-          {[['stickers', '🏷️ シール'], ['decos', '✨ かざり']].map(([tab, label]) => (
-            <button key={tab} onClick={() => setTrayTab(tab)} style={{
+        <div className="sticker-tray-tabs" style={{ display: 'flex', borderBottom: '1px solid #e5dbe9' }}>
+          {[['stickers', 'シール'], ['decos', 'かざり']].map(([tab, label]) => (
+            <button key={tab} type="button" aria-pressed={trayTab === tab} onClick={() => setTrayTab(tab)} style={{
               flex: 1, padding: '6px 0', border: 'none', cursor: 'pointer',
-              background: trayTab === tab ? pageColor.border : 'transparent',
+              background: trayTab === tab ? '#efe5f6' : 'transparent',
               fontSize: '0.75rem', fontWeight: 800,
-              color: trayTab === tab ? '#374151' : '#9ca3af',
+              color: trayTab === tab ? '#39244d' : '#715c78',
               borderRadius: tab === 'stickers' ? '12px 0 0 0' : '0 12px 0 0',
               transition: 'background 0.15s',
             }}>{label}</button>
@@ -518,19 +517,19 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
         </div>
 
         {/* トレイ内容 */}
-        <div style={{
+        <div className="sticker-tray-list" style={{
           overflowX: 'auto', display: 'flex', alignItems: 'center', gap: 6,
-          padding: '6px 10px', minHeight: 72,
+          padding: '6px 10px', minHeight: 76,
         }}>
           {trayTab === 'stickers' ? (
             collection.length === 0
-              ? <div style={{ color: '#9ca3af', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>ガチャでシールを集めよう！</div>
+              ? <div style={{ color: '#715c78', fontSize: '0.8rem' }}>ガチャでシールを集めよう！</div>
               : collection.map((id, idx) => {
                   const sticker = stickerMap[id];
                   if (!sticker) return null;
                   const isPicked = pickedStickerId === id;
                   return (
-                    <div key={`${id}-${idx}`} onClick={() => handleTrayTap(id)} style={{
+                    <button key={`${id}-${idx}`} type="button" aria-pressed={isPicked} onClick={() => handleTrayTap(id)} style={{
                       flexShrink: 0, width: 52, height: 52, cursor: 'pointer', borderRadius: 10,
                       border: isPicked ? '3px solid #f59e0b' : '3px solid transparent',
                       background: isPicked ? '#fef9c3' : 'transparent',
@@ -541,7 +540,7 @@ export default function StickerBookPage({ pageIndex, placed, collection, colorIn
                       <img src={sticker.imagePath} alt={sticker.name}
                         style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }}
                         draggable={false} />
-                    </div>
+                    </button>
                   );
                 })
           ) : (

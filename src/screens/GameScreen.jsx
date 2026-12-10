@@ -4,6 +4,7 @@ import { ANSWER_SECONDS } from '../data/examStandards.js';
 import { getBuddy } from '../data/room.js';
 import { playFlash, playCorrect, playWrong, playPerfect, playCountdown } from '../utils/sound.js';
 import Confetti from '../components/Confetti.jsx';
+import '../learning-ui.css';
 
 export default function GameScreen({ state, maxLevel, mode = 'practice', onBack, onComplete, onGrowth }) {
   const level = state.level;
@@ -140,7 +141,7 @@ export default function GameScreen({ state, maxLevel, mode = 'practice', onBack,
     <div className="game-content">
       <p className="game-spec">{config.digits}けた <b>・</b> {config.count}口 <b>・</b> 合計 {Number((config.totalMs / 1000).toFixed(2))}秒</p>
       {phase === 'ready' && <section className="game-ready">
-        <img className="game-buddy" src={buddy.imagePath} alt={buddy.name} />
+        <div className="game-buddy-portrait"><img className="game-buddy" src={buddy.imagePath} alt={buddy.name} /></div>
         <h2>{rules.mode === 'exam' ? 'いまの力を、ためしてみよう。' : 'ひとつずつ、できるを増やそう。'}</h2>
         <p>順番に出てくる{config.count}この数字を、ぜんぶ足してね。</p>
         {config.examGrade && <div className="mode-tabs"><button aria-pressed={rules.mode === 'practice'} onClick={() => setSessionMode('practice')}>5問・えらぶ</button><button aria-pressed={rules.mode === 'exam'} onClick={() => setSessionMode('exam')}>15問・数字入力</button></div>}
@@ -148,7 +149,7 @@ export default function GameScreen({ state, maxLevel, mode = 'practice', onBack,
         <button className="room-start" onClick={startQuestion}>はじめる →</button>
       </section>}
       {!['ready', 'result'].includes(phase) && <><div className="question-progress"><span>第{Math.min(history.length + (phase === 'feedback' ? 0 : 1), rules.questions)}問 / {rules.questions}問</span><progress aria-label="回答済み問題数" value={history.length} max={rules.questions} /></div>
-        {phase === 'countdown' && <section className="flash-stage"><p>じゅんびはいい？</p><strong className="countdown-number">{countdown}</strong></section>}
+        {phase === 'countdown' && <section className="flash-stage"><strong className="countdown-number">{countdown}</strong><p>じゅんびはいい？</p></section>}
         {phase === 'flash' && <section className="flash-stage"><div className="flash-number" data-testid="flash-number">{frame.visible ? problem.numbers[frame.index] : '\u00a0'}</div><p>{frame.index + 1} / {config.count}口</p></section>}
         {phase === 'paused' && <section className="game-ready"><h2>ひとやすみ中</h2><p>画面をはなれたので、この問題を最初からやり直せます。</p><button className="room-start" onClick={() => { setRetryKey(k => k + 1); setAnswer(''); setFrame({ index: 0, visible: true }); setCountdown(3); setPhase('countdown'); }}>この問題をもう一度</button></section>}
         {phase === 'answer' && <section className="answer-stage"><h2>ぜんぶで、いくつ？</h2><div className="answer-time"><span>あと {Math.ceil(remaining)}秒</span><progress max={ANSWER_SECONDS} value={remaining} aria-label="解答の残り時間" /></div>

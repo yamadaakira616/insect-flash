@@ -3,6 +3,7 @@ import { growthSummary, monthCells, shiftMonth } from '../utils/growthProgress.j
 import { getLevelConfig } from '../utils/gameLogic.js';
 import { getBuddy, localDateKey } from '../data/room.js';
 import { WORKSHEET_MODE_LABELS } from '../utils/worksheetProgress.js';
+import '../atelier-growth.css';
 
 const dateLabel = date => date ? `${Number(date.slice(0,4))}年${Number(date.slice(5,7))}月${Number(date.slice(8,10))}日` : '日付不明';
 const modeLabel = mode => mode === 'exam' ? '検定チャレンジ' : '5問れんしゅう';
@@ -53,9 +54,9 @@ export default function GrowthScreen({ state, today, onBack, onClaim, storageErr
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
   return <main className="learning-page growth-page">
-    <header className="learning-header"><button className="round-back" aria-label="ホームへもどる" onClick={onBack}>←</button><div><small>MY GROWING STORY</small><h1>せいちょうノート</h1></div></header>
+    <header className="learning-header"><button className="round-back" aria-label="ホームへもどる" onClick={onBack}>←</button><h1>せいちょうノート</h1></header>
     <div className="growth-body">
-      <section className="growth-intro"><div><span className="notebook-tag">ひとつずつ、できるが増えたね。</span><h2>きみのがんばり、<br />ちゃんと残っているよ。</h2><p>{dateLabel(g.startedOn)}からの記録</p></div><img src={buddy.imagePath} alt={buddy.name} /></section>
+      <section className="growth-intro"><div><h2>これまでのがんばり</h2><p>{dateLabel(g.startedOn)}からの記録</p></div><img src={buddy.imagePath} alt={buddy.name} /></section>
       <section className="growth-stats" aria-label="これまでの記録">
         {[[playDays,'れんしゅうした日','すべての学習の記録'],[summary.loginDays,'ログインした日','アプリを開いた日'],[state.totalPlayed + studySessions.length + worksheetHistory.length,'れんしゅう回数','以前の分もふくむ'],[summary.practicePassed,'クリアしたレベル','フラッシュ暗算']].map(([value,label,note]) => <div key={label}><strong>{value}<small>{label.includes('日') ? '日' : label.includes('回数') ? '回' : ''}</small></strong><h3>{label}</h3><p>{note}</p></div>)}
       </section>

@@ -1,231 +1,165 @@
-import GrowthCard from '../components/GrowthCard.jsx';
+import { useId } from 'react';
 import MyRoom from '../components/MyRoom.jsx';
 import { STICKERS } from '../data/stickers.js';
+import { SQUEEZES } from '../data/squeeze.js';
 import { GACHA_COST, SQUEEZE_GACHA_COST, TOTAL_LEVELS } from '../utils/gameLogic.js';
+import '../atelier-home.css';
 
-export default function HomeScreen({ state, onPlay, onStudy, onWorksheet, onEncyclopedia, onGacha, onStickerBook, onExchange, onSqueezeGacha, onSqueezeShelf, onUpdateRoom, today, onClaimLogin, onGrowth, storageError }) {
+const ASSETS = import.meta.env.BASE_URL + 'assets/';
+const sections = [
+  { id: 'practice', label: 'れんしゅう', icon: '✦' },
+  { id: 'collection', label: 'あつめる', icon: '◇' },
+  { id: 'room', label: 'お部屋', icon: '⌂' },
+  { id: 'records', label: 'きろく', icon: '▤' },
+];
+const picks = STICKERS.filter(sticker => sticker.collection === 'atelier-picks');
+
+function Arrow() {
+  return <span className="atelier-arrow" aria-hidden="true">→</span>;
+}
+
+function Coin() {
+  return <span className="atelier-coin" aria-hidden="true">✦</span>;
+}
+
+function DailyBonus({ state, today, onClaim, onGrowth, storageError }) {
+  const reward = state.growth?.loginDays?.[today];
+  const rewardLabel = reward?.claimed ? 'きょうは受け取り済み' : `${reward?.coins ?? 100}コインを受け取る`;
+  return (
+    <section className="atelier-daily" aria-labelledby="atelier-daily-title">
+      <div className="atelier-daily-title">
+        <span className="atelier-gift" aria-hidden="true"><Coin /></span>
+        <div>
+          <h2 id="atelier-daily-title">ログインボーナス</h2>
+          <p>{reward?.claimed ? `${reward.coins}コインをもらったよ` : 'きょうのプレゼント'}</p>
+        </div>
+      </div>
+      <button type="button" disabled={!reward || reward.claimed} onClick={onClaim}>{rewardLabel}</button>
+      {storageError && <p className="atelier-save-warning" role="alert">端末に保存できませんでした。<button type="button" onClick={onGrowth}>せいちょうノートで記録を保存</button></p>}
+    </section>
+  );
+}
+
+function PracticeCards({ onStudy, onWorksheet }) {
+  return (
+    <div className="atelier-method-grid">
+      <button className="atelier-method atelier-method--abacus" type="button" onClick={onStudy}>
+        <span className="atelier-method-copy"><strong>1〜100のそろばん</strong><small>れんしゅう・1分チャレンジ</small></span>
+        <img src={ASSETS + 'room-items/toy-abacus.webp'} alt="" width="140" height="140" />
+        <Arrow />
+      </button>
+      <button className="atelier-method atelier-method--worksheet" type="button" onClick={onWorksheet}>
+        <span className="atelier-method-copy"><strong>100問けいさん</strong><small>5分テスト・じっくり練習</small></span>
+        <span className="atelier-number-sheet" aria-hidden="true"><i /><i /><i /><b>＋</b></span>
+        <Arrow />
+      </button>
+    </div>
+  );
+}
+
+function Collection({ state, onEncyclopedia, onGacha, onStickerBook, onExchange, onSqueezeGacha, onSqueezeShelf }) {
   const owned = state.collection.length;
-  const total = STICKERS.length;
-  const pct = Math.round((owned / total) * 100);
+  return (
+    <section className="atelier-pane" aria-labelledby="atelier-collection">
+      <h2 id="atelier-collection">コレクション</h2>
+      <div className="atelier-collection-grid">
+        <article className="atelier-collection-card atelier-collection-card--stickers">
+          <div className="atelier-collection-copy">
+            <h3>シールガチャ</h3>
+            <p>お気に入りを見つけよう</p>
+            <button type="button" className="atelier-action" onClick={onGacha}>ガチャ <small>{GACHA_COST}コイン</small><Arrow /></button>
+          </div>
+          <div className="atelier-collection-art" aria-hidden="true">
+            {picks.slice(0, 3).map(sticker => <img key={sticker.id} src={sticker.imagePath} alt="" loading="lazy" />)}
+          </div>
+        </article>
+        <article className="atelier-collection-card atelier-collection-card--squeeze">
+          <div className="atelier-collection-copy">
+            <h3>スクイーズ</h3>
+            <p>にぎって楽しむコレクション</p>
+            <button type="button" className="atelier-action" onClick={onSqueezeGacha} disabled={state.coins < SQUEEZE_GACHA_COST}>スクイーズガチャ <small>{SQUEEZE_GACHA_COST}コイン</small><Arrow /></button>
+            {state.coins < SQUEEZE_GACHA_COST && <p className="atelier-shortfall">あと{(SQUEEZE_GACHA_COST - state.coins).toLocaleString()}コイン</p>}
+          </div>
+          <img className="atelier-squeeze-preview" src={SQUEEZES[0].imagePath} alt="" loading="lazy" />
+        </article>
+      </div>
+      <div className="atelier-link-list">
+        <button type="button" onClick={onEncyclopedia}><span>シールずかん <small>{owned} / {STICKERS.length} まい</small></span><Arrow /></button>
+        <button type="button" onClick={onStickerBook}><span>シールブック<small>お気に入りをはって飾る</small></span><Arrow /></button>
+        <button type="button" onClick={onExchange}><span>シール交換屋さん</span><Arrow /></button>
+        <button type="button" onClick={onSqueezeShelf}><span>スクイーズだな</span><Arrow /></button>
+      </div>
+    </section>
+  );
+}
 
-  const greeting = owned === 0
-    ? 'シールをぜんぶ集めよう！'
-    : owned === total
-    ? 'すごい！全部のシールを集めたよ！'
-    : `あと ${total - owned} まいのシールをゲットしよう！`;
+export default function HomeScreen({ state, section = 'practice', onSectionChange, onPlay, onStudy, onWorksheet, onUpdateRoom, today, onClaimLogin, onGrowth, storageError, ...collectionActions }) {
+  const mainTitle = useId();
+  const level = state.level ?? 1;
+
+  function openSection(id) {
+    onSectionChange(id);
+    document.documentElement.scrollTop = 0;
+  }
 
   return (
-    <div className="min-h-screen flex flex-col items-center py-6 px-4 bg-app">
-
-      {/* タイトル */}
-      <h1
-        className="text-2xl font-black tracking-tight animate-fade-in"
-        style={{ color: 'var(--pink-800)', letterSpacing: '-0.02em' }}
-      >
-        シールとあんざんのアトリエ
-      </h1>
-
-      <GrowthCard state={state} today={today} onClaim={onClaimLogin} onOpen={onGrowth} storageError={storageError} />
-
-      <button type="button" className="worksheet-home-invite" onClick={onWorksheet}>
-        <span aria-hidden="true">✏️</span><span><strong>100問けいさん</strong><small>5分テスト・時間無制限・練習</small></span><b aria-hidden="true">→</b>
-      </button>
-
-      <button className="abacus-home-invite" onClick={onStudy}><span aria-hidden="true">🧮</span><span><strong>1〜100のそろばん</strong><small>れんしゅう・1分チャレンジで、お部屋のぬいぐるみをゲット！</small></span><b aria-hidden="true">→</b></button>
-
-      <MyRoom state={state} onUpdate={onUpdateRoom} onPlay={onPlay} onStudy={onStudy} />
-
-      {/* ふきだし */}
-      <div
-        className="glass rounded-2xl px-5 py-2.5 text-sm font-bold max-w-xs text-center relative animate-slide-up"
-        style={{ color: 'var(--pink-700)', boxShadow: 'var(--shadow-md)' }}
-      >
-        <span
-          className="absolute -top-2.5 left-1/2 -translate-x-1/2"
-          style={{ fontSize: 14, color: 'var(--pink-300)' }}
-        >
-          ▼
-        </span>
-        {greeting}
-      </div>
-
-      {/* シール収集進捗 */}
-      <div
-        className="glass w-full max-w-sm rounded-2xl p-4 mt-3 animate-slide-up animate-stagger-1"
-        style={{ boxShadow: 'var(--shadow-md)' }}
-      >
-        <div className="flex justify-between text-sm font-bold mb-2" style={{ color: 'var(--pink-600)' }}>
-          <span>シールずかん</span>
-          <span>{owned}/{total}まい</span>
+    <div className="atelier-home">
+      <header className="atelier-appbar">
+        <div className="atelier-brand">
+          <span className="atelier-mark" aria-hidden="true">✦</span>
+          <h1 id={mainTitle}>シールとあんざんの<wbr />アトリエ</h1>
         </div>
-        <div className="w-full rounded-full h-3.5 overflow-hidden" style={{ background: 'var(--pink-100)' }}>
-          <div
-            className="h-full rounded-full transition-all duration-700"
-            style={{
-              width: `${pct}%`,
-              background: 'linear-gradient(90deg, var(--pink-300), var(--pink-500))',
-              boxShadow: pct > 0 ? 'inset 0 1px 0 rgba(255,255,255,0.4)' : 'none',
-            }}
-          />
-        </div>
-        <div className="text-right text-xs mt-1 font-bold" style={{ color: 'var(--pink-400)' }}>{pct}%</div>
-      </div>
-
-      {/* レベル表示 */}
-      <div className="w-full max-w-sm mt-2 animate-slide-up animate-stagger-2">
-        <div
-          className="glass rounded-2xl px-4 py-3 flex items-center gap-3"
-          style={{ boxShadow: 'var(--shadow-md)' }}
-        >
-          <div
-            className="rounded-xl w-14 h-14 flex items-center justify-center font-black text-xl text-white"
-            style={{ background: 'linear-gradient(135deg, var(--pink-400), var(--pink-600))', boxShadow: 'var(--shadow-glow-pink)' }}
-          >
-            {state.level ?? 1}
-          </div>
-          <div className="flex-1">
-            <div className="text-xs font-bold mb-1" style={{ color: '#9ca3af' }}>算数レベル</div>
-            <div className="w-full rounded-full h-2 overflow-hidden" style={{ background: 'var(--pink-100)' }}>
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${((state.level ?? 1) / TOTAL_LEVELS) * 100}%`,
-                  background: 'linear-gradient(90deg, var(--pink-300), var(--pink-500))',
-                }}
-              />
+        <nav className="atelier-nav" aria-label="アトリエのメニュー">
+          {sections.map(({ id, label, icon }) => (
+            <button type="button" key={id} aria-current={section === id ? 'page' : undefined} onClick={() => openSection(id)}>
+              <span className="atelier-nav-icon" aria-hidden="true">{icon}</span><span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="atelier-wallet"><Coin /><b>{state.coins.toLocaleString('ja-JP')}</b><span>コイン</span></div>
+      </header>
+      <main aria-labelledby={mainTitle} className="atelier-content">
+        {section === 'practice' && (
+          <>
+            <section className="atelier-hero" aria-labelledby="atelier-hero-title">
+              <picture>
+                <source media="(max-width: 640px)" srcSet={ASSETS + 'atelier-design/atelier-evening-mobile.webp'} />
+                <img src={ASSETS + 'atelier-design/atelier-evening.webp'} alt="" fetchPriority="high" />
+              </picture>
+              <div className="atelier-hero-copy">
+                <div className="atelier-level"><span aria-hidden="true">✦</span> レベル <b>{level}/{TOTAL_LEVELS}</b></div>
+                <h2 id="atelier-hero-title">あんざんで、<br />ときめきを集めよう。</h2>
+                <button type="button" className="atelier-action" onClick={onPlay}>フラッシュ暗算であそぶ<Arrow /></button>
+              </div>
+            </section>
+            <DailyBonus {...{ state, today, onClaim: onClaimLogin, onGrowth, storageError }} />
+            <section className="atelier-practice" aria-labelledby="atelier-practice">
+              <h2 id="atelier-practice">れんしゅうメニュー</h2>
+              <PracticeCards {...{ onStudy, onWorksheet }} />
+            </section>
+            <section className="atelier-discover" aria-labelledby="atelier-discover">
+              <div><h2 id="atelier-discover">シールを集めよう</h2><span>{state.collection.length} / {STICKERS.length} まい</span></div>
+              <button type="button" onClick={() => openSection('collection')}>ガチャとコレクション <Arrow /></button>
+            </section>
+          </>
+        )}
+        {section === 'collection' && <Collection state={state} {...collectionActions} />}
+        {section === 'room' && <MyRoom state={state} onUpdate={onUpdateRoom} onPlay={onPlay} onStudy={onStudy} />}
+        {section === 'records' && (
+          <section className="atelier-pane" aria-labelledby="atelier-records">
+            <h2 id="atelier-records">きろく</h2>
+            <DailyBonus {...{ state, today, onClaim: onClaimLogin, onGrowth, storageError }} />
+            <div className="atelier-records">
+              <div><small>フラッシュ暗算</small><strong>Lv. {level}</strong></div>
+              <div><small>集めたほし</small><strong>{state.totalStars}</strong></div>
+              <div><small>最高コンボ</small><strong>{state.bestCombo}</strong></div>
             </div>
-          </div>
-          <div className="text-xs font-bold whitespace-nowrap" style={{ color: '#9ca3af' }}>
-            {state.level ?? 1}/{TOTAL_LEVELS}
-          </div>
-        </div>
-      </div>
-
-      {/* スタッツ */}
-      <div className="flex gap-2.5 w-full max-w-sm mt-2 animate-slide-up animate-stagger-3">
-        {[
-          { icon: '🪙', val: state.coins,      label: 'コイン' },
-          { icon: '⭐', val: state.totalStars, label: 'ほし' },
-          { icon: '🔥', val: state.bestCombo,  label: 'コンボ' },
-        ].map(({ icon, val, label }) => (
-          <div
-            key={label}
-            className="glass flex-1 rounded-xl p-3 text-center"
-            style={{ boxShadow: 'var(--shadow-sm)' }}
-          >
-            <div style={{ fontSize: '1.4rem' }}>{icon}</div>
-            <div className="text-lg font-black" style={{ color: 'var(--pink-800)' }}>{val}</div>
-            <div className="text-xs font-bold" style={{ color: '#9ca3af' }}>{label}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* ナビゲーションボタン */}
-      <div className="flex flex-col gap-2.5 w-full max-w-sm mt-3 animate-slide-up animate-stagger-4">
-        {/* あそぶ */}
-        <button
-          onClick={onPlay}
-          className="btn-primary w-full py-4 rounded-2xl text-xl text-white"
-          style={{
-            background: 'linear-gradient(135deg, var(--pink-400), var(--pink-500))',
-            boxShadow: '0 6px 0 var(--pink-700), var(--shadow-glow-pink)',
-          }}
-        >
-          あそぶ
-        </button>
-
-        {/* 中段2つ */}
-        <div className="flex gap-2.5">
-          <button
-            onClick={onEncyclopedia}
-            className="btn-primary flex-1 py-3 rounded-2xl text-base text-white"
-            style={{
-              background: 'linear-gradient(135deg, var(--purple-400), var(--purple-500))',
-              boxShadow: '0 4px 0 var(--purple-600), var(--shadow-glow-purple)',
-            }}
-          >
-            シールずかん
-          </button>
-          <button
-            onClick={onGacha}
-            disabled={state.coins < GACHA_COST}
-            aria-disabled={state.coins < GACHA_COST}
-            className="btn-primary flex-1 py-3 rounded-2xl text-base text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{
-              background: state.coins >= GACHA_COST
-                ? 'linear-gradient(135deg, #fb7185, #f43f5e)'
-                : '#9ca3af',
-              boxShadow: state.coins >= GACHA_COST
-                ? '0 4px 0 #be123c, 0 4px 20px rgba(244,63,94,0.25)'
-                : 'none',
-            }}
-          >
-            ガチャ
-            <div className="text-xs font-bold opacity-75 mt-0.5">{GACHA_COST}コイン</div>
-            {state.coins < GACHA_COST && GACHA_COST - state.coins <= 50 && (
-              <div className="text-xs font-bold opacity-80">あと{GACHA_COST - state.coins}コイン</div>
-            )}
-          </button>
-        </div>
-
-        {/* スクイーズ2つ */}
-        <div className="flex gap-2.5">
-          <button
-            onClick={onSqueezeGacha}
-            disabled={state.coins < SQUEEZE_GACHA_COST}
-            aria-disabled={state.coins < SQUEEZE_GACHA_COST}
-            className="btn-primary flex-1 py-3 rounded-2xl text-base text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{
-              background: state.coins >= SQUEEZE_GACHA_COST
-                ? 'linear-gradient(135deg, #22d3ee, #0891b2)'
-                : '#9ca3af',
-              boxShadow: state.coins >= SQUEEZE_GACHA_COST
-                ? '0 4px 0 #155e75, 0 4px 20px rgba(34,211,238,0.25)'
-                : 'none',
-            }}
-          >
-            スクイーズガチャ
-            <div className="text-xs font-bold opacity-75 mt-0.5">{SQUEEZE_GACHA_COST}コイン</div>
-          </button>
-          <button
-            onClick={onSqueezeShelf}
-            className="btn-primary flex-1 py-3 rounded-2xl text-base text-white"
-            style={{
-              background: 'linear-gradient(135deg, #5eead4, #14b8a6)',
-              boxShadow: '0 4px 0 #0f766e, 0 4px 20px rgba(94,234,212,0.3)',
-            }}
-          >
-            スクイーズだな
-            <div className="text-xs font-bold opacity-75 mt-0.5">にぎってあそぼう！</div>
-          </button>
-        </div>
-
-        {/* シールブック */}
-        <button
-          onClick={onStickerBook}
-          className="btn-primary w-full py-3 rounded-2xl text-base text-white"
-          style={{
-            background: 'linear-gradient(135deg, var(--pink-300), var(--pink-500))',
-            boxShadow: '0 4px 0 var(--pink-700), var(--shadow-glow-pink)',
-          }}
-        >
-          シールブック
-          <div className="text-xs font-bold opacity-75 mt-0.5">シールをはって飾ろう！</div>
-        </button>
-
-        {/* シール交換屋さん */}
-        <button
-          onClick={onExchange}
-          className="btn-primary w-full py-3 rounded-2xl text-base text-white"
-          style={{
-            background: 'linear-gradient(135deg, #34d399, #059669)',
-            boxShadow: '0 4px 0 #047857, 0 4px 20px rgba(52,211,153,0.3)',
-          }}
-        >
-          シール交換屋さん
-          <div className="text-xs font-bold opacity-75 mt-0.5">シールをこうかんしよう！</div>
-        </button>
-      </div>
+            <div className="atelier-link-list">
+              <button type="button" onClick={onGrowth}><span>せいちょうノート<small>練習の記録やクリアした日</small></span><Arrow /></button>
+            </div>
+          </section>
+        )}
+      </main>
     </div>
   );
 }

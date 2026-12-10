@@ -3,6 +3,7 @@ import { rollGacha, rollGachaLegend, rollGachaUltimate, SERIES, STICKERS } from 
 import { GACHA_COST } from '../utils/gameLogic.js';
 import { playCapsuleCue } from '../utils/sound.js';
 import CapsuleTheater from '../components/CapsuleTheater.jsx';
+import GachaHeader from '../components/GachaHeader.jsx';
 import '../gacha-reveal.css';
 
 const picks = STICKERS.filter(sticker => sticker.collection === 'atelier-picks');
@@ -159,11 +160,7 @@ export default function GachaScreen({ state, onBack, onPull }) {
   return (
     <main className="capsule-shop" data-phase={phase} data-scene={scene} data-tier={tier} data-series={series}
       style={playing ? { '--phase-duration': phaseLength + 'ms' } : undefined}>
-      <header className="capsule-nav">
-        <button type="button" onClick={onBack} className="capsule-back" aria-label="ホームにもどる">←</button>
-        <h1>シールガチャ</h1>
-        <span className="capsule-balance"><span aria-hidden="true">🪙</span> {state.coins.toLocaleString()}<small> コイン</small></span>
-      </header>
+      <GachaHeader title="シールガチャ" coins={state.coins} onBack={onBack} />
       <div className="capsule-content">
         <section className="capsule-desk">
           {prize && <link rel="preload" as="image" href={prize.sticker.imagePath} />}
